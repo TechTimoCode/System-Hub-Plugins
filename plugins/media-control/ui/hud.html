@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Musik-Overlay</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: transparent; color: var(--hub-text, #e5e7eb); overflow: hidden; }
+    .box { display: flex; flex-direction: column; justify-content: space-between; height: 100vh; padding: 6px; gap: 6px; }
+    .top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .cover { width: 42px; height: 42px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--hub-accent, #22d3ee); }
+    .cover img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .info { min-width: 0; flex: 1; }
+    .title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist { font-size: 11px; color: var(--hub-accent, #22d3ee); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ctrls { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    button { min-width: 30px; min-height: 28px; padding: 0 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: #f3f4f6; font-size: 12px; cursor: pointer; }
+    button:hover { background: rgba(255,255,255,0.14); }
+    button.play { border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.18); color: #cffafe; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <div class="cover"><img id="hud-cover" alt=""><span id="hud-fallback">♪</span></div>
+      <div class="info">
+        <div class="title" id="hud-title">Keine Wiedergabe</div>
+        <div class="artist" id="hud-artist"></div>
+      </div>
+    </div>
+    <div class="ctrls">
+      <button type="button" id="hud-prev" aria-label="Zurück">◀</button>
+      <button type="button" id="hud-play" class="play" aria-label="Play/Pause">▶</button>
+      <button type="button" id="hud-next" aria-label="Weiter">▶▶</button>
+    </div>
+  </div>
+  <script>
+    function render(d) {
+      var t = document.getElementById("hud-title");
+      var a = document.getElementById("hud-artist");
+      var img = document.getElementById("hud-cover");
+      var fb = document.getElementById("hud-fallback");
+      var play = document.getElementById("hud-play");
+      if (!d || !d.active) {
+        t.textContent = "Keine aktive Musik";
+        a.textContent = "";
+        img.src = "";
+        img.style.display = "none";
+        fb.style.display = "inline";
+        play.textContent = "▶";
+        return;
+      }
+      t.textContent = d.title || "Unbekannter Titel";
+      a.textContent = d.artist || "";
+      play.textContent = d.status === "playing" ? "❚❚" : "▶";
+      if (d.thumbnail && typeof d.thumbnail === "string" && d.thumbnail.trim()) {
+        img.src = d.thumbnail.trim();
+        img.style.display = "block";
+        fb.style.display = "none";
+      } else {
+        img.src = "";
+        img.style.display = "none";
+        fb.style.display = "inline";
+      }
+    }
+    document.getElementById("hud-prev").addEventListener("click", function() { window.hub.system.media.control("previous").catch(function(){}); });
+    document.getElementById("hud-play").addEventListener("click", function() { window.hub.system.media.control("play_pause").catch(function(){}); });
+    document.getElementById("hud-next").addEventListener("click", function() { window.hub.system.media.control("next").catch(function(){}); });
+    window.hub.events.on("system.media.changed", render);
+    window.hub.system.media.getState().then(render).catch(function(){});
+  </script>
+</body>
+</html>

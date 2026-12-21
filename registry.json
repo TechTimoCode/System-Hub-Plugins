@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-21T00:00:00Z",
+  "submitUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/issues/new?template=plugin-submission.yml",
+  "plugins": [
+    {
+      "id": "http-monitor",
+      "name": "HTTP-Monitor",
+      "version": "1.0.0",
+      "description": "Portabler Erreichbarkeits-Check für eigene HTTPS-Endpunkte auf Desktop & Android.",
+      "longDescription": "Überwacht konfigurierbare HTTPS-Endpunkte portabel über hub.net.fetch ohne Python/Node-Backend. Enthält eine deklarative Dashboard-Kachel (status-list), ein Statusleisten-Badge, eine isolierte Verwaltungsseite und SKILL.md für KI-Agenten.",
+      "author": "System-Hub",
+      "official": true,
+      "category": "monitoring",
+      "tags": [
+        "http",
+        "uptime",
+        "monitoring",
+        "portable"
+      ],
+      "icon": "activity",
+      "platforms": [
+        "desktop",
+        "android"
+      ],
+      "mobileReady": true,
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/http-monitor-1.0.0.zip",
+      "sha256": "74bfb871295a7a398dd30f45dacca17ca3d9b1da0dfec17f66db954a9b936655",
+      "permissions": [
+        "vault:read",
+        "vault:write:plugins/http-monitor",
+        "net:fetch:https://*",
+        "events:emit"
+      ],
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/http-monitor"
+    },
+    {
+      "id": "server-watcher",
+      "name": "Server-Watcher",
+      "version": "1.0.0",
+      "description": "Portables Server- & Dienst-Monitoring (HTTP/TCP, Uptime Kuma Status-Page & Addon-API) für Desktop & Android.",
+      "longDescription": "Portables Server- und Dienst-Monitoring für Desktop & Android. Unterstützt direkte HTTP(S)- und TCP-Port-Checks (hub.system.net.pingPort), Uptime-Kuma-Status-Pages sowie die Uptime-Kuma-Addon-API inkl. 1-Klick-Import aus settings/server_watcher.json, Port-Matrix, Down-Alerts, Statusleisten-Badge und deklarativer Kachel.",
+      "author": "System-Hub",
+      "official": true,
+      "category": "monitoring",
+      "tags": [
+        "server",
+        "uptime-kuma",
+        "tcp",
+        "http",
+        "monitoring",
+        "portable"
+      ],
+      "icon": "server",
+      "platforms": [
+        "desktop",
+        "android"
+      ],
+      "mobileReady": true,
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/server-watcher-1.0.0.zip",
+      "sha256": "7db2ddf250a19a0fbe3b1060107ae7a30adb29f19e25dafe46e43f10f46528db",
+      "permissions": [
+        "vault:read",
+        "vault:write:plugins/server-watcher",
+        "net:fetch:https://*",
+        "net:fetch:http://*",
+        "net:local",
+        "net:port",
+        "events:emit",
+        "notify:hud"
+      ],
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/server-watcher"
+    },
+    {
+      "id": "openrgb-control",
+      "name": "OpenRGB Steuerung",
+      "version": "1.1.0",
+      "description": "Lädt gespeicherte OpenRGB-Lichtprofile per 1-Klick und automatisch beim Moduswechsel (system.mode.changed).",
+      "longDescription": "Desktop-Hardware-Plugin auf Basis der offenen system:openrgb Host-Capability und system.mode.changed. Verbindet sich lokal mit dem OpenRGB SDK-Server (127.0.0.1:6742), zeigt Lichtprofile als 1-Klick-Kachel und schaltet Profile automatisch beim Moduswechsel um.",
+      "author": "System-Hub",
+      "official": true,
+      "category": "hardware",
+      "tags": [
+        "openrgb",
+        "rgb",
+        "hardware",
+        "desktop"
+      ],
+      "icon": "lightbulb",
+      "platforms": [
+        "desktop"
+      ],
+      "mobileReady": false,
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/openrgb-control-1.1.0.zip",
+      "sha256": "d2c3da2a924099ff1b4db4ca3efd887b66a2484e3577c68cc5b7689a7fad2158",
+      "permissions": [
+        "vault:read",
+        "vault:write:plugins/openrgb-control",
+        "system:openrgb",
+        "events:emit",
+        "notify:hud"
+      ],
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/openrgb-control"
+    },
+    {
+      "id": "media-control",
+      "name": "Mediensteuerung",
+      "version": "1.0.0",
+      "description": "Zeigt laufende System-Wiedergabe in Statusleiste, Dashboard und optionalem HUD-Overlay (system:media & system:hud).",
+      "longDescription": "Steuert laufende Medienwiedergabe über die offenen Capabilities system:media und system:hud. Bietet interaktive Statusleisten-Buttons, eine Dashboard-Action-Bar, eine Vollansicht mit Cover sowie einen eigenen hud_overlay-Slot.",
+      "author": "System-Hub",
+      "official": true,
+      "category": "utilities",
+      "tags": [
+        "media",
+        "music",
+        "hud",
+        "gsmtc",
+        "desktop"
+      ],
+      "icon": "music",
+      "platforms": [
+        "desktop"
+      ],
+      "mobileReady": false,
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/media-control-1.0.0.zip",
+      "sha256": "2f6892c26369ebc723e31ebeb1ab1292b8a42014bc55a047855c71e56af978bd",
+      "permissions": [
+        "system:media",
+        "system:hud",
+        "events:emit"
+      ],
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/media-control"
+    },
+    {
+      "id": "discord-presence",
+      "name": "Discord Rich Presence",
+      "version": "1.0.0",
+      "description": "Zeigt deinen aktiven Modus und optional das aktuelle Projekt als Discord-Status (system:discord).",
+      "longDescription": "Zeigt den aktiven Modus und optional das aktuelle Projekt als Discord Rich Presence an. Nutzt ausschließlich die offene system:discord Capability mit eigener Client-ID sowie system.mode.changed / system.project.changed.",
+      "author": "System-Hub",
+      "official": true,
+      "category": "integrations",
+      "tags": [
+        "discord",
+        "rich-presence",
+        "status",
+        "desktop"
+      ],
+      "icon": "radio",
+      "platforms": [
+        "desktop"
+      ],
+      "mobileReady": false,
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/discord-presence-1.0.0.zip",
+      "sha256": "41a88a9f1071066df59fa8823bbd8dcf345c7ac6200a58d86c1df1714132788c",
+      "permissions": [
+        "vault:read",
+        "vault:write:plugins/discord-presence",
+        "system:discord",
+        "events:emit",
+        "notify:hud"
+      ],
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/discord-presence"
+    },
+    {
+      "id": "wallpaper-control",
+      "name": "Wallpaper Steuerung",
+      "version": "1.0.0",
+      "description": "Scannt und setzt Wallpaper-Engine-Projekte oder statische Bilder – inklusive automatischem Moduswechsel (system:wallpaper).",
+      "longDescription": "Scannt Wallpaper-Engine-Bibliotheken und setzt WE-Projekte oder statische Bilder über die offene system:wallpaper Capability. Reagiert auf Wunsch automatisch auf system.mode.changed.",
+      "author": "System-Hub",
+      "official": true,
+      "category": "hardware",
+      "tags": [
+        "wallpaper",
+        "wallpaper-engine",
+        "desktop",
+        "modes"
+      ],
+      "icon": "image",
+      "platforms": [
+        "desktop"
+      ],
+      "mobileReady": false,
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/wallpaper-control-1.0.0.zip",
+      "sha256": "59e9634df324144021df002cd75a5c673b90b824ab5d5d0fced59240a81be4b4",
+      "permissions": [
+        "vault:read",
+        "vault:write:plugins/wallpaper-control",
+        "system:wallpaper",
+        "events:emit",
+        "notify:hud"
+      ],
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/wallpaper-control"
+    },
+    {
+      "id": "vscode-bridge",
+      "name": "VS Code Bridge",
+      "version": "1.0.0",
+      "description": "Verbindet lokale VS-Code-Workspaces, Git-Remotes, Extension-Status und Diff-Vorschläge über system:vscode.",
+      "longDescription": "Bindet lokale VS-Code-Workspaces, Git-Remote-Verknüpfungen, Extension-Status, Editor-Kontext und Diff-Vorschläge vollständig über die offene system:vscode Capability ein.",
+      "author": "System-Hub",
+      "official": true,
+      "category": "integrations",
+      "tags": [
+        "vscode",
+        "editor",
+        "workspace",
+        "git",
+        "desktop"
+      ],
+      "icon": "code",
+      "platforms": [
+        "desktop"
+      ],
+      "mobileReady": false,
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/vscode-bridge-1.0.0.zip",
+      "sha256": "e556c1309f5426a54027aa2776cc441f8e4ae0f19b495ed6fbcbaf7d7b041949",
+      "permissions": [
+        "vault:read",
+        "vault:write:plugins/vscode-bridge",
+        "system:vscode",
+        "events:emit",
+        "notify:hud"
+      ],
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/vscode-bridge"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "openrgb-control",
+  "name": "OpenRGB Steuerung",
+  "version": "1.1.0",
+  "description": "Lädt gespeicherte OpenRGB-Lichtprofile per 1-Klick und automatisch beim Moduswechsel (system.mode.changed).",
+  "icon": "lightbulb",
+  "platforms": ["desktop"],
+  "mobileReady": false,
+  "enabledByDefault": false,
+  "slots": [
+    {
+      "type": "dashboard_tile",
+      "size": "3x2",
+      "template": "action-bar",
+      "emptyText": "OpenRGB-Server (Port 6742) verbinden, um Lichtprofile zu laden."
+    },
+    {
+      "type": "sidebar",
+      "label": "OpenRGB",
+      "entry": "ui/index.html"
+    },
+    {
+      "type": "status_bar",
+      "id": "openrgb-status"
+    }
+  ],
+  "worker": "worker.js",
+  "permissions": [
+    "vault:read",
+    "vault:write:plugins/openrgb-control",
+    "system:openrgb",
+    "events:emit",
+    "notify:hud"
+  ],
+  "skill": "SKILL.md"
+}

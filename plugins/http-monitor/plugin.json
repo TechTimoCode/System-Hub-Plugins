@@ -1,0 +1,35 @@
+{
+  "id": "http-monitor",
+  "name": "HTTP-Monitor",
+  "version": "1.0.0",
+  "description": "Portabler Erreichbarkeits-Check für eigene HTTPS-Endpunkte auf Desktop & Android.",
+  "icon": "activity",
+  "platforms": ["desktop", "android"],
+  "mobileReady": true,
+  "enabledByDefault": false,
+  "slots": [
+    {
+      "type": "dashboard_tile",
+      "size": "3x2",
+      "template": "status-list",
+      "emptyText": "Noch keine Endpunkte konfiguriert. Öffne den HTTP-Monitor in der Seitenleiste."
+    },
+    {
+      "type": "sidebar",
+      "label": "HTTP-Monitor",
+      "entry": "ui/index.html"
+    },
+    {
+      "type": "status_bar",
+      "id": "http-health"
+    }
+  ],
+  "worker": "worker.js",
+  "permissions": [
+    "vault:read",
+    "vault:write:plugins/http-monitor",
+    "net:fetch:https://*",
+    "events:emit"
+  ],
+  "skill": "SKILL.md"
+}

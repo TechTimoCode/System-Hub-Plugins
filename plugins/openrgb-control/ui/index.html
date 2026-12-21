@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenRGB Steuerung</title>
+  <style>
+    body {
+      padding: 16px;
+      background: var(--hub-bg, #0a0f1d);
+      color: var(--hub-text, #e5e7eb);
+    }
+    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--hub-text-muted, #9ca3af); }
+    .card { background: #0d121f; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 8px; background: #fbbf24; }
+    .dot.ok { background: #34d399; }
+    button { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e5e7eb; font-size: 13px; font-weight: 500; cursor: pointer; }
+    button:hover { background: rgba(255,255,255,0.1); }
+    button.primary { border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.14); color: #cffafe; }
+    button.danger { border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.1); color: #fca5a5; }
+    input { min-height: 36px; padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.35); color: #f3f4f6; font-size: 13px; outline: none; }
+    input:focus { border-color: rgba(34,211,238,0.55); }
+    .profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .profile-btn { text-align: left; min-height: 54px; padding: 10px 14px; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+    .profile-btn.active { border-color: rgba(34,211,238,0.45); background: rgba(34,211,238,0.14); color: #ecfeff; }
+    .map-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.06); }
+    .hint { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #67e8f9; }
+    @media (max-width: 640px) { input { font-size: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>OpenRGB Steuerung</h1>
+        <p class="sub">Desktop-Hardware-Integration über <code>system:openrgb</code> &amp; <code>system.mode.changed</code>.</p>
+      </div>
+      <button type="button" id="btn-refresh" class="primary">Profile aktualisieren</button>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <div id="status-line" style="font-size:13px;font-weight:500;">
+          <span class="dot" id="status-dot"></span><span id="status-text">Verbinde mit OpenRGB …</span>
+        </div>
+        <span id="active-label" class="hint"></span>
+      </div>
+      <div id="error-box" class="hint" style="display:none;color:#fca5a5;"></div>
+    </section>
+
+    <section class="card">
+      <strong style="font-size:13px;">Gespeicherte Lichtprofile</strong>
+      <div id="profiles-grid" class="profiles">
+        <p class="hint">Keine Profile geladen.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <strong style="font-size:13px;">Automatischer Moduswechsel (<code>system.mode.changed</code>)</strong>
+      <p class="hint">Ordne Modus-IDs (z. B. <code>coding</code>, <code>focus</code>, <code>puttering</code>) einem OpenRGB-Profilnamen zu.</p>
+      <div class="row" style="justify-content:flex-start;">
+        <input id="inp-mode" type="text" placeholder="Modus-ID (z. B. coding)" style="flex:1;min-width:140px;">
+        <input id="inp-profile" type="text" placeholder="OpenRGB-Profilname" style="flex:1;min-width:160px;">
+        <button type="button" id="btn-add-map" class="primary">Zuordnen</button>
+      </div>
+      <div id="mappings-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <section class="card">
+      <strong style="font-size:13px;">Einrichtung</strong>
+      <p class="hint">Starte OpenRGB auf diesem Desktop, aktiviere unter <em>SDK Server</em> den Start auf Port <code>6742</code> und klicke auf <em>Profile aktualisieren</em>.</p>
+    </section>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+name: "Plugin vorschlagen"
+description: "Schlage ein neues portables Plugin für den System-Hub Plugin-Browser vor."
+title: "[Plugin]: "
+labels: ["plugin-submission", "community"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du ein Plugin für den **System-Hub Plugin-Browser** vorschlägst!
+        Bitte beachte die Leitplanken in [`docs/plugins/README.md`](https://github.com/TechTimoCode/System-Hub/blob/main/docs/plugins/README.md):
+        - Keine Admin-Rechte, 100 % User-Space
+        - Kein verstecktes Tracking / keine fremden Analytics
+        - Exakte `permissions` in `plugin.json`
+        - Deterministisches `.zip` mit `SHA-256`-Prüfsumme
+
+  - type: input
+    id: plugin_id
+    attributes:
+      label: Plugin-ID
+      description: "Nur Kleinbuchstaben, Ziffern, '-' und '_' (muss dem Ordnernamen in plugin.json entsprechen)."
+      placeholder: "mein-plugin"
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_name
+    attributes:
+      label: Anzeigename
+      placeholder: "Mein Plugin"
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Kategorie
+      options:
+        - monitoring
+        - hardware
+        - integrations
+        - productivity
+        - utilities
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Unterstützte Plattformen
+      options:
+        - label: desktop
+          required: false
+        - label: android
+          required: false
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: GitHub-Repository-URL
+      placeholder: "https://github.com/user/mein-system-hub-plugin"
+    validations:
+      required: true
+
+  - type: input
+    id: download_url
+    attributes:
+      label: Release-ZIP-URL (https://)
+      placeholder: "https://github.com/user/mein-plugin/releases/download/v1.0.0/mein-plugin-1.0.0.zip"
+    validations:
+      required: true
+
+  - type: input
+    id: sha256
+    attributes:
+      label: SHA-256-Prüfsumme der ZIP-Datei
+      description: "64-stelliger Hex-Hash (z. B. via `sha256sum mein-plugin-1.0.0.zip`)."
+      placeholder: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    validations:
+      required: true
+
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Angeforderte Permissions
+      description: "Eine Berechtigung pro Zeile, exakt wie in plugin.json."
+      placeholder: |
+        vault:read
+        net:fetch:https://api.example.com/*
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Kurzbeschreibung & Nutzen
+      placeholder: "Beschreibe kurz, was das Plugin tut und ob es offline funktioniert."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Sicherheits-Checkliste
+      options:
+        - label: Das ZIP enthält eine gültige `plugin.json` und keine Symlinks/Traversal-Pfade.
+          required: true
+        - label: Das Plugin beachtet Zero GPU-Blur und enthält keine hartcodierten Secrets.
+          required: true
+        - label: Eine `SKILL.md` für KI-Agenten ist beigefügt (empfohlen).
+          required: false

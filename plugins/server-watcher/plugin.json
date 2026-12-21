@@ -1,0 +1,39 @@
+{
+  "id": "server-watcher",
+  "name": "Server-Watcher",
+  "version": "1.0.0",
+  "description": "Portables Server- & Dienst-Monitoring (HTTP/TCP, Uptime Kuma Status-Page & Addon-API) für Desktop & Android.",
+  "icon": "server",
+  "platforms": ["desktop", "android"],
+  "mobileReady": true,
+  "enabledByDefault": false,
+  "slots": [
+    {
+      "type": "dashboard_tile",
+      "size": "6x3",
+      "template": "status-list",
+      "emptyText": "Noch keine Server oder Uptime-Kuma-Quelle konfiguriert."
+    },
+    {
+      "type": "sidebar",
+      "label": "Server-Watcher",
+      "entry": "ui/index.html"
+    },
+    {
+      "type": "status_bar",
+      "id": "server-health"
+    }
+  ],
+  "worker": "worker.js",
+  "permissions": [
+    "vault:read",
+    "vault:write:plugins/server-watcher",
+    "net:fetch:https://*",
+    "net:fetch:http://*",
+    "net:local",
+    "net:port",
+    "events:emit",
+    "notify:hud"
+  ],
+  "skill": "SKILL.md"
+}

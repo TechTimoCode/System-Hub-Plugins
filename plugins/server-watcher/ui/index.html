@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Server-Watcher</title>
+  <style>
+    body {
+      padding: 16px;
+      background: var(--hub-bg, #0a0f1d);
+      color: var(--hub-text, #e5e7eb);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hub-border, rgba(255,255,255,0.08)); }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--hub-text-muted, #9ca3af); }
+    .card { background: #0d121f; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+    .mon-card { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .mon-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .mon-name { font-size: 14px; font-weight: 600; color: #f3f4f6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mon-meta { font-size: 12px; color: #9ca3af; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 6px; background: #6b7280; flex-shrink: 0; }
+    .dot.up { background: #34d399; }
+    .dot.down { background: #f87171; }
+    .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #0d121f; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; }
+    button { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e5e7eb; font-size: 12px; font-weight: 500; cursor: pointer; }
+    button:hover { background: rgba(255,255,255,0.1); }
+    button.primary { border-color: rgba(34,211,238,0.38); background: rgba(34,211,238,0.14); color: #a5f3fc; }
+    button.primary:hover { background: rgba(34,211,238,0.22); }
+    button.danger { border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.1); color: #fca5a5; }
+    button.tab-btn { border-color: transparent; background: transparent; color: #9ca3af; }
+    button.tab-btn.active { border-color: rgba(34,211,238,0.35); background: rgba(34,211,238,0.12); color: #cffafe; }
+    input, select {
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.35);
+      color: #f3f4f6;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: rgba(34,211,238,0.55); }
+    label { font-size: 12px; color: #9ca3af; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px; }
+    .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+    .bar { width: 3px; border-radius: 1px; background: rgba(255,255,255,0.1); }
+    .bar.on-good { background: #34d399; }
+    .bar.on-mid { background: #fbbf24; }
+    .bar.on-bad { background: #f87171; }
+    .matrix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .matrix-item { padding: 8px 10px; border-radius: 9px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06); font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .msg { font-size: 12px; color: #9ca3af; min-height: 18px; }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      input, select { font-size: 16px; }
+      body { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Server-Watcher</h1>
+        <p class="sub">HTTP-/TCP-Checks, Uptime-Kuma-Status-Page oder Addon-API – portabel auf Desktop &amp; Android.</p>
+      </div>
+      <div class="row">
+        <button type="button" id="btn-import">Legacy-Config importieren</button>
+        <button type="button" id="btn-refresh" class="primary">Jetzt prüfen</button>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn" data-mode="direct">Direkte HTTP/TCP-Checks</button>
+      <button type="button" class="tab-btn" data-mode="kuma-status-page">Uptime Kuma Status-Page</button>
+      <button type="button" class="tab-btn" data-mode="kuma-addon">Uptime Kuma Addon</button>
+    </div>
+
+    <section class="card" id="section-kuma">
+      <div class="row">
+        <label>Basis-URL
+          <input id="inp-base-url" type="text" placeholder="https://status.example.com">
+        </label>
+        <label id="wrap-slug">Status-Page Slug
+          <input id="inp-slug" type="text" placeholder="default">
+        </label>
+        <label id="wrap-api-key">API-Key (optional)
+          <input id="inp-api-key" type="password" placeholder="X-API-Key">
+        </label>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <label style="max-width:190px;min-width:140px;">Prüf-Intervall (Sek.)
+          <input id="inp-poll" type="number" min="15" max="3600" value="60">
+        </label>
+        <button type="button" id="btn-save-kuma" class="primary">Quelle speichern &amp; prüfen</button>
+      </div>
+    </section>
+
+    <section class="card" id="section-direct">
+      <div class="row">
+        <select id="inp-type" aria-label="Prüftyp">
+          <option value="http">HTTP / HTTPS</option>
+          <option value="tcp">TCP-Port</option>
+        </select>
+        <input id="inp-name" type="text" placeholder="Anzeigename" style="flex:1;min-width:140px;">
+        <input id="inp-target" type="text" placeholder="https://api.example.com/health" style="flex:2;min-width:190px;">
+        <input id="inp-port" type="number" placeholder="Port" min="1" max="65535" style="width:96px;" class="hidden">
+        <button type="button" id="btn-add" class="primary">Hinzufügen</button>
+      </div>
+    </section>
+
+    <div class="msg" id="msg"></div>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <strong style="font-size:13px;">Live-Status</strong>
+        <span id="summary" class="mon-meta">0 Ziele</span>
+      </div>
+      <div id="status-grid" class="grid-cards">
+        <p class="sub">Noch keine Ziele konfiguriert.</p>
+      </div>
+    </section>
+
+    <section class="card hidden" id="matrix-card">
+      <div class="row" style="justify-content:space-between;">
+        <strong id="matrix-title" style="font-size:13px;">Port-Matrix</strong>
+        <button type="button" id="btn-close-matrix">Schließen</button>
+      </div>
+      <div id="matrix-grid" class="matrix-grid"></div>
+    </section>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

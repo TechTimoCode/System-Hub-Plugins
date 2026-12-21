@@ -1,0 +1,32 @@
+{
+  "id": "wallpaper-control",
+  "name": "Wallpaper Steuerung",
+  "version": "1.0.0",
+  "description": "Scannt und setzt Wallpaper-Engine-Projekte oder statische Bilder – inklusive automatischem Moduswechsel (system:wallpaper).",
+  "icon": "image",
+  "platforms": ["desktop"],
+  "mobileReady": false,
+  "enabledByDefault": false,
+  "slots": [
+    {
+      "type": "dashboard_tile",
+      "size": "3x2",
+      "template": "action-bar",
+      "emptyText": "Scanne deine Wallpaper-Bibliothek oder wähle ein Bild."
+    },
+    {
+      "type": "sidebar",
+      "label": "Wallpaper",
+      "entry": "ui/index.html"
+    }
+  ],
+  "worker": "worker.js",
+  "permissions": [
+    "vault:read",
+    "vault:write:plugins/wallpaper-control",
+    "system:wallpaper",
+    "events:emit",
+    "notify:hud"
+  ],
+  "skill": "SKILL.md"
+}

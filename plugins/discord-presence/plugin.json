@@ -1,0 +1,36 @@
+{
+  "id": "discord-presence",
+  "name": "Discord Rich Presence",
+  "version": "1.0.0",
+  "description": "Zeigt deinen aktiven Modus und optional das aktuelle Projekt als Discord-Status (system:discord).",
+  "icon": "radio",
+  "platforms": ["desktop"],
+  "mobileReady": false,
+  "enabledByDefault": false,
+  "slots": [
+    {
+      "type": "dashboard_tile",
+      "size": "3x2",
+      "template": "action-bar",
+      "emptyText": "Trage deine Discord Application ID ein und verbinde dich."
+    },
+    {
+      "type": "sidebar",
+      "label": "Discord",
+      "entry": "ui/index.html"
+    },
+    {
+      "type": "status_bar",
+      "id": "discord-status"
+    }
+  ],
+  "worker": "worker.js",
+  "permissions": [
+    "vault:read",
+    "vault:write:plugins/discord-presence",
+    "system:discord",
+    "events:emit",
+    "notify:hud"
+  ],
+  "skill": "SKILL.md"
+}

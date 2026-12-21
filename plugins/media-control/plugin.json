@@ -1,0 +1,42 @@
+{
+  "id": "media-control",
+  "name": "Mediensteuerung",
+  "version": "1.0.0",
+  "description": "Zeigt laufende System-Wiedergabe in Statusleiste, Dashboard und optionalem HUD-Overlay (system:media & system:hud).",
+  "icon": "music",
+  "platforms": ["desktop"],
+  "mobileReady": false,
+  "enabledByDefault": false,
+  "slots": [
+    {
+      "type": "dashboard_tile",
+      "size": "3x2",
+      "template": "action-bar",
+      "emptyText": "Aktuell läuft keine Medienwiedergabe."
+    },
+    {
+      "type": "sidebar",
+      "label": "Musik",
+      "entry": "ui/index.html"
+    },
+    {
+      "type": "status_bar",
+      "id": "media-bar"
+    },
+    {
+      "type": "hud_overlay",
+      "id": "player",
+      "label": "Musik-Overlay",
+      "entry": "ui/hud.html",
+      "width": 320,
+      "height": 140
+    }
+  ],
+  "worker": "worker.js",
+  "permissions": [
+    "system:media",
+    "system:hud",
+    "events:emit"
+  ],
+  "skill": "SKILL.md"
+}

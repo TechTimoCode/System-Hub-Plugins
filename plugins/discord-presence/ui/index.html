@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Rich Presence</title>
+  <style>
+    body { padding: 16px; background: var(--hub-bg, #0a0f1d); color: var(--hub-text, #e5e7eb); }
+    .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--hub-text-muted, #9ca3af); }
+    .card { background: #0d121f; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 8px; background: #6b7280; }
+    .dot.ok { background: #34d399; }
+    label { font-size: 12px; color: #9ca3af; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px; }
+    label.inline { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+    input[type="text"], input[type="password"] { min-height: 36px; padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.35); color: #f3f4f6; font-size: 13px; outline: none; }
+    input:focus { border-color: rgba(34,211,238,0.55); }
+    button { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e5e7eb; font-size: 13px; font-weight: 500; cursor: pointer; }
+    button.primary { border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.14); color: #cffafe; }
+    .hint { font-size: 12px; color: #9ca3af; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #67e8f9; }
+    @media (max-width: 640px) { input[type="text"], input[type="password"] { font-size: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Discord Rich Presence</h1>
+        <p class="sub">Eigene Discord-App-ID, Modus- &amp; Projekt-Status über <code>system:discord</code>.</p>
+      </div>
+      <div class="row">
+        <button type="button" id="btn-connect" class="primary">Verbinden</button>
+        <button type="button" id="btn-disconnect">Trennen</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <div style="font-size:13px;font-weight:500;">
+          <span class="dot" id="st-dot"></span><span id="st-text">Getrennt</span>
+        </div>
+        <button type="button" id="btn-update">Status senden</button>
+      </div>
+      <div id="st-err" class="hint" style="color:#fca5a5;display:none;"></div>
+    </section>
+
+    <section class="card">
+      <label>Discord Application ID (Client ID)
+        <input id="inp-client-id" type="password" placeholder="aus discord.com/developers/applications">
+      </label>
+      <div class="row">
+        <label>Standard-Detailtext
+          <input id="inp-details" type="text" placeholder="Deep Work Session">
+        </label>
+        <label>Large-Image Asset-Key
+          <input id="inp-large-img" type="text" placeholder="system-hub-logo">
+        </label>
+      </div>
+      <div class="row">
+        <label class="inline"><input id="chk-autoconnect" type="checkbox"> Automatisch beim Start verbinden</label>
+        <label class="inline"><input id="chk-show-project" type="checkbox" checked> Aktiven Projektnamen anzeigen</label>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" id="btn-save" class="primary">Speichern</button>
+      </div>
+    </section>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
