@@ -1,7 +1,7 @@
 {
   "id": "discord-presence",
   "name": "Discord Rich Presence",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zeigt deinen aktiven Modus und optional das aktuelle Projekt als Discord-Status (system:discord).",
   "icon": "radio",
   "platforms": ["desktop"],
@@ -12,7 +12,7 @@
       "type": "dashboard_tile",
       "size": "3x2",
       "template": "action-bar",
-      "emptyText": "Trage deine Discord Application ID ein und verbinde dich."
+      "emptyText": "Verbinde dich direkt mit Discord – keine Einrichtung nötig."
     },
     {
       "type": "sidebar",
@@ -31,15 +31,15 @@
       "type": "settings_section",
       "section": "integrationen",
       "label": "Discord Rich Presence",
-      "description": "Konfiguriere deine eigene Discord Application ID und die Status-Anzeige direkt in den Einstellungen.",
+      "description": "Verbinde deinen aktiven Modus und dein Projekt direkt mit Discord – standardmäßig ohne eigene App-Einrichtung.",
       "keywords": "Discord Presence Status Client ID Application",
       "fields": [
         {
           "key": "clientId",
           "type": "text",
-          "label": "Discord Application ID",
-          "placeholder": "z. B. 123456789012345678",
-          "description": "Erstelle eine eigene App im Discord Developer Portal und füge die Application ID hier ein."
+          "label": "Eigene Application ID (optional)",
+          "placeholder": "Standard: System-Hub (leer lassen)",
+          "description": "Leer lassen, um die offizielle System-Hub-App zu nutzen. Nur nötig, wenn du einen eigenen App-Namen oder eigene Assets im Discord Developer Portal verwenden willst."
         },
         {
           "key": "autoConnect",

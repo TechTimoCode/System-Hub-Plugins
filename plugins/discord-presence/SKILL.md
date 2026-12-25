@@ -5,7 +5,7 @@ description: Setzt Discord Rich Presence über die offene system:discord Capabil
 
 # Discord Rich Presence Plugin
 
-Nutzt ausschließlich die offene `system:discord`-Capability (Windows) mit eigener Client-ID aus `<vault>/plugins/discord-presence/config.json`.
+Nutzt ausschließlich die offene `system:discord`-Capability (Windows). Standardmäßig wird die eingebaute öffentliche System-Hub Application ID (`1528391739474444371`) verwendet; optional kann in `<vault>/plugins/discord-presence/config.json` per `clientId` eine eigene Discord-App überschrieben werden.
 
 ## Event-Topics
 - `system.mode.changed` / `system.project.changed` (eingehend): aktualisiert den Discord-Status automatisch.

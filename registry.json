@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T17:00:18.889Z",
+  "updatedAt": "2026-12-25T20:00:36.320Z",
   "submitUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/issues/new?template=plugin-submission.yml",
   "plugins": [
     {
@@ -164,7 +164,7 @@
     {
       "id": "discord-presence",
       "name": "Discord Rich Presence",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Zeigt deinen aktiven Modus und optional das aktuelle Projekt als Discord-Status (system:discord).",
       "longDescription": "Zeigt den aktiven Modus und optional das aktuelle Projekt als Discord Rich Presence an. Nutzt ausschließlich die offene system:discord Capability mit eigener Client-ID sowie system.mode.changed / system.project.changed.",
       "author": "System-Hub",
@@ -181,8 +181,8 @@
         "desktop"
       ],
       "mobileReady": false,
-      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/discord-presence-1.1.0.zip",
-      "sha256": "74591dd8b979fd1abfce917f024a12115ffe9c1e339e974f04c83ccb0f9b3fa8",
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/discord-presence-1.2.0.zip",
+      "sha256": "a81dbcc9e3c5d961830b418bb1c04311f2afff70d884f0eea7aa7ed2b5aaf570",
       "permissions": [
         "vault:read",
         "vault:write:plugins/discord-presence",

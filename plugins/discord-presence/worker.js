@@ -3,6 +3,7 @@
 // und offene Events (`system.mode.changed`, `system.project.changed`).
 
 const CONFIG_PATH = "plugins/discord-presence/config.json";
+const DEFAULT_CLIENT_ID = "1528391739474444371";
 
 let _cfg = {
   clientId: "",
@@ -13,6 +14,10 @@ let _cfg = {
   defaultDetails: "Arbeitet im Fokus",
   modeDetails: {},
 };
+
+function effectiveClientId() {
+  return String(_cfg.clientId || "").trim() || DEFAULT_CLIENT_ID;
+}
 let _connected = false;
 let _lastError = null;
 let _currentMode = { modeId: "puttering", label: "Puttering", icon: "" };
@@ -98,13 +103,9 @@ async function updatePresence() {
 
 async function connect() {
   await loadConfig();
-  if (!_cfg.clientId) {
-    _lastError = "Bitte zuerst eine Discord Application ID eintragen.";
-    await publish();
-    return;
-  }
+  const clientId = effectiveClientId();
   try {
-    const st = await self.hub.system.discord.connect(_cfg.clientId);
+    const st = await self.hub.system.discord.connect(clientId);
     _connected = !!(st && st.connected);
     _lastError = (st && st.last_error) || null;
     if (_connected) {
@@ -189,7 +190,7 @@ loadConfig().then(async () => {
     _connected = !!(st && st.connected);
     _lastError = (st && st.last_error) || null;
   } catch (_) {}
-  if (_cfg.autoConnect && _cfg.clientId && !_connected) {
+  if (_cfg.autoConnect && !_connected) {
     await connect();
   } else {
     await publish();
