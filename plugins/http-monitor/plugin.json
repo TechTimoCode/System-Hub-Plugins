@@ -1,7 +1,7 @@
 {
   "id": "http-monitor",
   "name": "HTTP-Monitor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Portabler Erreichbarkeits-Check für eigene HTTPS-Endpunkte auf Desktop & Android.",
   "icon": "activity",
   "platforms": ["desktop", "android"],
@@ -17,11 +17,31 @@
     {
       "type": "sidebar",
       "label": "HTTP-Monitor",
-      "entry": "ui/index.html"
+      "entry": "ui/index.html",
+      "defaultPinned": true
     },
     {
       "type": "status_bar",
-      "id": "http-health"
+      "id": "http-health",
+      "trigger": "click",
+      "popoverTemplate": "status-list",
+      "popoverWidth": 310
+    },
+    {
+      "type": "settings_section",
+      "section": "integrationen",
+      "label": "HTTP-Monitor",
+      "description": "Schnellprüfung deiner konfigurierten HTTPS-Endpunkte.",
+      "keywords": "HTTP HTTPS Monitor Uptime Check Endpunkte",
+      "fields": [
+        {
+          "type": "action-row",
+          "label": "Prüfung",
+          "actions": [
+            { "id": "refresh", "label": "Jetzt prüfen", "variant": "primary" }
+          ]
+        }
+      ]
     }
   ],
   "worker": "worker.js",

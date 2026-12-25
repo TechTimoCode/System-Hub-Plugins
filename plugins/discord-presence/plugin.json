@@ -1,7 +1,7 @@
 {
   "id": "discord-presence",
   "name": "Discord Rich Presence",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zeigt deinen aktiven Modus und optional das aktuelle Projekt als Discord-Status (system:discord).",
   "icon": "radio",
   "platforms": ["desktop"],
@@ -17,11 +17,59 @@
     {
       "type": "sidebar",
       "label": "Discord",
-      "entry": "ui/index.html"
+      "entry": "ui/index.html",
+      "defaultPinned": false
     },
     {
       "type": "status_bar",
-      "id": "discord-status"
+      "id": "discord-status",
+      "trigger": "click",
+      "popoverTemplate": "action-bar",
+      "popoverWidth": 280
+    },
+    {
+      "type": "settings_section",
+      "section": "integrationen",
+      "label": "Discord Rich Presence",
+      "description": "Konfiguriere deine eigene Discord Application ID und die Status-Anzeige direkt in den Einstellungen.",
+      "keywords": "Discord Presence Status Client ID Application",
+      "fields": [
+        {
+          "key": "clientId",
+          "type": "text",
+          "label": "Discord Application ID",
+          "placeholder": "z. B. 123456789012345678",
+          "description": "Erstelle eine eigene App im Discord Developer Portal und füge die Application ID hier ein."
+        },
+        {
+          "key": "autoConnect",
+          "type": "toggle",
+          "label": "Automatisch verbinden",
+          "default": false
+        },
+        {
+          "key": "showProject",
+          "type": "toggle",
+          "label": "Aktives Projekt im Status anzeigen",
+          "default": true
+        },
+        {
+          "key": "defaultDetails",
+          "type": "text",
+          "label": "Standard-Statustext",
+          "default": "Arbeitet im Fokus",
+          "placeholder": "Arbeitet im Fokus"
+        },
+        {
+          "type": "action-row",
+          "label": "Verbindung steuern",
+          "actions": [
+            { "id": "connect", "label": "Verbinden", "variant": "primary" },
+            { "id": "update", "label": "Aktualisieren", "variant": "default" },
+            { "id": "disconnect", "label": "Trennen", "variant": "default" }
+          ]
+        }
+      ]
     }
   ],
   "worker": "worker.js",

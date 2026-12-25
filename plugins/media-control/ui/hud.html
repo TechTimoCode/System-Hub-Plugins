@@ -5,33 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Musik-Overlay</title>
   <style>
-    html, body { margin: 0; padding: 0; background: transparent; color: var(--hub-text, #e5e7eb); overflow: hidden; }
-    .box { display: flex; flex-direction: column; justify-content: space-between; height: 100vh; padding: 6px; gap: 6px; }
-    .top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .cover { width: 42px; height: 42px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--hub-accent, #22d3ee); }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: transparent !important; color: var(--hub-text, #f8fafc); overflow: hidden; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .box { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: 4px 2px 2px; gap: 8px; box-sizing: border-box; }
+    .top { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .cover { width: 46px; height: 46px; border-radius: 9px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--hub-accent, #06b6d4); }
     .cover img { width: 100%; height: 100%; object-fit: cover; display: none; }
-    .info { min-width: 0; flex: 1; }
+    .info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
     .title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .artist { font-size: 11px; color: var(--hub-accent, #22d3ee); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ctrls { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-    button { min-width: 30px; min-height: 28px; padding: 0 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: #f3f4f6; font-size: 12px; cursor: pointer; }
+    .artist { font-size: 11px; color: var(--hub-accent, #06b6d4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ctrls { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06); }
+    button { width: 28px; height: 28px; padding: 0; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: #f3f4f6; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     button:hover { background: rgba(255,255,255,0.14); }
-    button.play { border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.18); color: #cffafe; }
+    button.play { width: 32px; height: 32px; border-color: rgba(6,182,212,0.4); background: rgba(6,182,212,0.18); color: #cffafe; }
+    body.size-s .box { flex-direction: row; align-items: center; }
+    body.size-s .cover { width: 32px; height: 32px; }
+    body.size-s .ctrls { border-top: 0; padding-top: 0; }
   </style>
 </head>
 <body>
   <div class="box">
     <div class="top">
-      <div class="cover"><img id="hud-cover" alt=""><span id="hud-fallback">♪</span></div>
+      <div class="cover">
+        <img id="hud-cover" alt="">
+        <svg id="hud-fallback" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </div>
       <div class="info">
         <div class="title" id="hud-title">Keine Wiedergabe</div>
         <div class="artist" id="hud-artist"></div>
       </div>
     </div>
     <div class="ctrls">
-      <button type="button" id="hud-prev" aria-label="Zurück">◀</button>
-      <button type="button" id="hud-play" class="play" aria-label="Play/Pause">▶</button>
-      <button type="button" id="hud-next" aria-label="Weiter">▶▶</button>
+      <button type="button" id="hud-prev" aria-label="Zurück"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 19.14a1 1 0 0 1-1.5.86L8 12.86a1 1 0 0 1 0-1.72l9.5-7.14a1 1 0 0 1 1.5.86v14.28z"/><rect x="4" y="5" width="2.5" height="14" rx="1"/></svg></button>
+      <button type="button" id="hud-play" class="play" aria-label="Play/Pause"><svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg id="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button type="button" id="hud-next" aria-label="Weiter"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4.86a1 1 0 0 1 1.5-.86l9.5 7.14a1 1 0 0 1 0 1.72l-9.5 7.14a1 1 0 0 1-1.5-.86V4.86z"/><rect x="17.5" y="5" width="2.5" height="14" rx="1"/></svg></button>
     </div>
   </div>
   <script>
@@ -40,19 +46,23 @@
       var a = document.getElementById("hud-artist");
       var img = document.getElementById("hud-cover");
       var fb = document.getElementById("hud-fallback");
-      var play = document.getElementById("hud-play");
+      var iconPlay = document.getElementById("icon-play");
+      var iconPause = document.getElementById("icon-pause");
       if (!d || !d.active) {
         t.textContent = "Keine aktive Musik";
         a.textContent = "";
         img.src = "";
         img.style.display = "none";
-        fb.style.display = "inline";
-        play.textContent = "▶";
+        fb.style.display = "block";
+        iconPlay.style.display = "block";
+        iconPause.style.display = "none";
         return;
       }
       t.textContent = d.title || "Unbekannter Titel";
-      a.textContent = d.artist || "";
-      play.textContent = d.status === "playing" ? "❚❚" : "▶";
+      a.textContent = d.artist || d.subtitle || "";
+      var playing = d.status === "playing" || d.playing === true;
+      iconPlay.style.display = playing ? "none" : "block";
+      iconPause.style.display = playing ? "block" : "none";
       if (d.thumbnail && typeof d.thumbnail === "string" && d.thumbnail.trim()) {
         img.src = d.thumbnail.trim();
         img.style.display = "block";
@@ -60,13 +70,16 @@
       } else {
         img.src = "";
         img.style.display = "none";
-        fb.style.display = "inline";
+        fb.style.display = "block";
       }
     }
     document.getElementById("hud-prev").addEventListener("click", function() { window.hub.system.media.control("previous").catch(function(){}); });
     document.getElementById("hud-play").addEventListener("click", function() { window.hub.system.media.control("play_pause").catch(function(){}); });
     document.getElementById("hud-next").addEventListener("click", function() { window.hub.system.media.control("next").catch(function(){}); });
     window.hub.events.on("system.media.changed", render);
+    window.hub.events.on("hud.resized", function(dims) {
+      document.body.classList.toggle("size-s", dims && dims.size === "s");
+    });
     window.hub.system.media.getState().then(render).catch(function(){});
   </script>
 </body>

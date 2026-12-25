@@ -22,10 +22,22 @@ async function publish() {
       : [{ id: "toggle", label: _status.running ? "Deaktivieren" : "Bridge starten", variant: "primary" }],
   });
 
-  await self.hub.ui.setStatusBadge(
-    _status.running ? "VS Code: Aktiv" : "",
-    _status.running ? "ok" : "info"
-  );
+  await self.hub.ui.setStatusBadge({
+    text: _status.running ? "VS Code: Aktiv" : "",
+    icon: "code",
+    status: _status.running ? "ok" : "info",
+    tooltip: _status.running ? `Bridge aktiv${_status.port ? " · Port " + _status.port : ""}` : "VS Code Bridge pausiert",
+    popover: _status.running
+      ? {
+          template: "action-bar",
+          badge: "VS Code Bridge",
+          caption: _status.workspace_path ? String(_status.workspace_path) : `Port ${_status.port || "–"}`,
+          buttons: buttons.length
+            ? buttons
+            : [{ id: "toggle", label: "Deaktivieren", variant: "default" }],
+        }
+      : null,
+  });
 
   await self.hub.events.emit("vscode-bridge.status", {
     status: _status,
@@ -105,6 +117,14 @@ self.hub.events.on("plugin.vscode-bridge.tileAction", function (act) {
     handleAction("setEnabled", { enabled: !_status.running });
   } else if (act.itemId.startsWith("open:")) {
     handleAction("openProject", { projectId: act.itemId.slice(5) });
+  }
+});
+self.hub.events.on("plugin.vscode-bridge.statusAction", function (act) {
+  if (!act || !act.actionId) return;
+  if (act.actionId === "toggle") {
+    handleAction("setEnabled", { enabled: !_status.running });
+  } else if (act.actionId.startsWith("open:")) {
+    handleAction("openProject", { projectId: act.actionId.slice(5) });
   }
 });
 

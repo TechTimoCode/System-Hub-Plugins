@@ -1,7 +1,7 @@
 {
   "id": "server-watcher",
   "name": "Server-Watcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Portables Server- & Dienst-Monitoring (HTTP/TCP, Uptime Kuma Status-Page & Addon-API) für Desktop & Android.",
   "icon": "server",
   "platforms": ["desktop", "android"],
@@ -17,11 +17,40 @@
     {
       "type": "sidebar",
       "label": "Server-Watcher",
-      "entry": "ui/index.html"
+      "entry": "ui/index.html",
+      "defaultPinned": true
     },
     {
       "type": "status_bar",
-      "id": "server-health"
+      "id": "server-health",
+      "trigger": "click",
+      "popoverTemplate": "status-list",
+      "popoverWidth": 320
+    },
+    {
+      "type": "settings_section",
+      "section": "integrationen",
+      "label": "Server-Watcher",
+      "description": "Abfrage-Intervall und Sofort-Prüfung für überwachte Server und Dienste.",
+      "keywords": "Server Monitoring Uptime Kuma TCP Port Ping",
+      "fields": [
+        {
+          "key": "pollIntervalSec",
+          "type": "number",
+          "label": "Prüf-Intervall (Sekunden)",
+          "min": 15,
+          "max": 3600,
+          "step": 5,
+          "default": 60
+        },
+        {
+          "type": "action-row",
+          "label": "Schnellaktionen",
+          "actions": [
+            { "id": "refresh", "label": "Jetzt prüfen", "variant": "primary" }
+          ]
+        }
+      ]
     }
   ],
   "worker": "worker.js",

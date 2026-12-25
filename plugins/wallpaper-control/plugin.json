@@ -1,7 +1,7 @@
 {
   "id": "wallpaper-control",
   "name": "Wallpaper Steuerung",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Scannt und setzt Wallpaper-Engine-Projekte oder statische Bilder – inklusive automatischem Moduswechsel (system:wallpaper).",
   "icon": "image",
   "platforms": ["desktop"],
@@ -17,7 +17,17 @@
     {
       "type": "sidebar",
       "label": "Wallpaper",
-      "entry": "ui/index.html"
+      "entry": "ui/index.html",
+      "defaultPinned": false
+    },
+    {
+      "type": "settings_section",
+      "section": "darstellung",
+      "label": "Wallpaper Steuerung",
+      "description": "Bibliothek scannen, Hintergrundbilder setzen und automatisch mit Arbeitsmodi verknüpfen.",
+      "keywords": "Wallpaper Engine Hintergrund Bild Modus",
+      "entry": "ui/index.html",
+      "height": 380
     }
   ],
   "worker": "worker.js",

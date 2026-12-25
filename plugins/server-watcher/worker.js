@@ -344,10 +344,19 @@ async function checkAll() {
       items: results,
       updatedAt,
     });
-    await self.hub.ui.setStatusBadge(
-      "Server " + up + "/" + results.length,
-      down > 0 ? "error" : "ok"
-    );
+    await self.hub.ui.setStatusBadge({
+      text: "Server " + up + "/" + results.length,
+      icon: "server",
+      status: down > 0 ? "error" : "ok",
+      tooltip: "Server-Watcher: " + up + " von " + results.length + " erreichbar",
+      actions: [{ id: "refresh", icon: "refresh", title: "Jetzt prüfen" }],
+      popover: {
+        template: "status-list",
+        badge: "Server-Watcher",
+        items: results,
+        updatedAt,
+      },
+    });
   }
 
   await self.hub.events.emit("server-watcher.status", _lastSnapshot);
@@ -396,6 +405,15 @@ async function runPortMatrix(payload) {
 }
 
 self.hub.events.on("server-watcher.refresh", function () {
+  checkAll();
+});
+self.hub.events.on("plugin.server-watcher.statusAction", function (act) {
+  if (act && act.actionId === "refresh") checkAll();
+});
+self.hub.events.on("plugin.server-watcher.settingsAction", function (act) {
+  if (act && act.actionId === "refresh") checkAll();
+});
+self.hub.events.on("plugin.server-watcher.settingsChanged", function () {
   checkAll();
 });
 

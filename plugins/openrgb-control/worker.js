@@ -64,10 +64,22 @@ async function publish() {
       : [{ id: "__refresh__", label: "Erneut verbinden", variant: "primary" }],
   });
 
-  await self.hub.ui.setStatusBadge(
-    _connected ? (_activeProfile ? `RGB: ${_activeProfile}` : "RGB: Bereit") : "RGB: Offline",
-    _connected ? "ok" : "warn"
-  );
+  await self.hub.ui.setStatusBadge({
+    text: _connected ? (_activeProfile ? `RGB: ${_activeProfile}` : "RGB: Bereit") : "RGB: Offline",
+    icon: "lightbulb",
+    status: _connected ? "ok" : "warn",
+    tooltip: _error || (_activeProfile ? `Aktives Profil: ${_activeProfile}` : "OpenRGB Steuerung"),
+    popover: {
+      template: "action-bar",
+      badge: "OpenRGB",
+      caption: _connected
+        ? (_activeProfile ? `Aktiv: ${_activeProfile}` : `${_profiles.length} Profile bereit`)
+        : (_error || "OpenRGB Server (Port 6742) nicht erreichbar"),
+      buttons: _connected
+        ? buttons
+        : [{ id: "__refresh__", label: "Erneut verbinden", variant: "primary" }],
+    },
+  });
 
   await self.hub.events.emit("openrgb-control.status", {
     connected: _connected,
@@ -144,6 +156,14 @@ self.hub.events.on("openrgb-control.loadProfile", function (payload) {
 });
 self.hub.events.on("plugin.openrgb-control.tileAction", function (act) {
   if (act && act.itemId) loadProfile(act.itemId);
+});
+self.hub.events.on("plugin.openrgb-control.statusAction", function (act) {
+  if (act && act.actionId) loadProfile(act.actionId);
+});
+self.hub.events.on("plugin.openrgb-control.settingsChanged", function (cfg) {
+  if (cfg && cfg.modeMappings && typeof cfg.modeMappings === "object") {
+    _modeMappings = cfg.modeMappings;
+  }
 });
 
 refresh();

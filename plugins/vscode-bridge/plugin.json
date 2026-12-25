@@ -1,7 +1,7 @@
 {
   "id": "vscode-bridge",
   "name": "VS Code Bridge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Verbindet lokale VS-Code-Workspaces, Git-Remotes, Extension-Status und Diff-Vorschläge über system:vscode.",
   "icon": "code",
   "platforms": ["desktop"],
@@ -17,11 +17,24 @@
     {
       "type": "sidebar",
       "label": "VS Code",
-      "entry": "ui/index.html"
+      "entry": "ui/index.html",
+      "defaultPinned": false
     },
     {
       "type": "status_bar",
-      "id": "vscode-status"
+      "id": "vscode-status",
+      "trigger": "click",
+      "popoverTemplate": "action-bar",
+      "popoverWidth": 290
+    },
+    {
+      "type": "settings_section",
+      "section": "integrationen",
+      "label": "VS Code Bridge",
+      "description": "Lokale Bridge-Steuerung, Token-Rotation, Extension-Check und Projekt-Verknüpfungen.",
+      "keywords": "VSCode VS Code Bridge Editor Workspace Extension Token Git",
+      "entry": "ui/index.html",
+      "height": 440
     }
   ],
   "worker": "worker.js",

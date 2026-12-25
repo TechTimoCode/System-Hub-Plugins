@@ -1,8 +1,8 @@
 {
   "id": "media-control",
   "name": "Mediensteuerung",
-  "version": "1.0.0",
-  "description": "Zeigt laufende System-Wiedergabe in Statusleiste, Dashboard und optionalem HUD-Overlay (system:media & system:hud).",
+  "version": "1.1.0",
+  "description": "Steuert laufende System-Wiedergabe mit Rich-Statusleiste, Hover-Popover, Equalizer, nativem S/M/L-HUD und Einstellungen (system:media & system:hud).",
   "icon": "music",
   "platforms": ["desktop"],
   "mobileReady": false,
@@ -17,19 +17,63 @@
     {
       "type": "sidebar",
       "label": "Musik",
-      "entry": "ui/index.html"
+      "entry": "ui/index.html",
+      "defaultPinned": false
     },
     {
       "type": "status_bar",
-      "id": "media-bar"
+      "id": "media-bar",
+      "trigger": "hover",
+      "popoverTemplate": "media-card",
+      "popoverWidth": 310,
+      "pinnable": true,
+      "draggable": true
     },
     {
       "type": "hud_overlay",
       "id": "player",
       "label": "Musik-Overlay",
+      "template": "media-card",
+      "chrome": "minimal",
       "entry": "ui/hud.html",
       "width": 320,
-      "height": 140
+      "height": 136,
+      "presets": {
+        "s": { "width": 280, "height": 76 },
+        "m": { "width": 320, "height": 136 },
+        "l": { "width": 380, "height": 176 }
+      }
+    },
+    {
+      "type": "settings_section",
+      "section": "darstellung",
+      "label": "Mediensteuerung",
+      "description": "Steuert Statusleiste, Equalizer und das schwebende Desktop-Overlay für laufende Medien.",
+      "keywords": "Musik Media Audio Statusleiste HUD Overlay Equalizer Spotify",
+      "fields": [
+        {
+          "key": "showStatusBar",
+          "type": "toggle",
+          "label": "In Statusleiste anzeigen",
+          "description": "Blendet das laufende Lied inkl. Hover-Popover und Steuerung in der unteren Leiste ein.",
+          "default": true
+        },
+        {
+          "key": "showEqualizer",
+          "type": "toggle",
+          "label": "Dynamischer Equalizer",
+          "description": "Animierte Frequenzbalken im Popover und im schwebenden Musik-HUD während der Wiedergabe.",
+          "default": true
+        },
+        {
+          "type": "action-row",
+          "label": "Schwebendes Musik-Overlay",
+          "actions": [
+            { "id": "open_hud", "label": "HUD öffnen", "variant": "primary" },
+            { "id": "close_hud", "label": "HUD schließen", "variant": "default" }
+          ]
+        }
+      ]
     }
   ],
   "worker": "worker.js",

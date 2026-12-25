@@ -1,7 +1,7 @@
 {
   "id": "openrgb-control",
   "name": "OpenRGB Steuerung",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Lädt gespeicherte OpenRGB-Lichtprofile per 1-Klick und automatisch beim Moduswechsel (system.mode.changed).",
   "icon": "lightbulb",
   "platforms": ["desktop"],
@@ -17,11 +17,24 @@
     {
       "type": "sidebar",
       "label": "OpenRGB",
-      "entry": "ui/index.html"
+      "entry": "ui/index.html",
+      "defaultPinned": false
     },
     {
       "type": "status_bar",
-      "id": "openrgb-status"
+      "id": "openrgb-status",
+      "trigger": "click",
+      "popoverTemplate": "action-bar",
+      "popoverWidth": 290
+    },
+    {
+      "type": "settings_section",
+      "section": "arbeitsweise",
+      "label": "OpenRGB Steuerung",
+      "description": "Verbinde den lokalen OpenRGB SDK-Server (Port 6742) und verknüpfe Lichtprofile mit deinen Arbeitsmodi.",
+      "keywords": "RGB OpenRGB Licht Beleuchtung Profil Modus",
+      "entry": "ui/index.html",
+      "height": 380
     }
   ],
   "worker": "worker.js",

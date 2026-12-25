@@ -47,10 +47,23 @@ async function publish() {
       : [{ id: "connect", label: "Verbinden", variant: "primary" }],
   });
 
-  await self.hub.ui.setStatusBadge(
-    _connected ? "Discord: Aktiv" : "",
-    _connected ? "ok" : "info"
-  );
+  await self.hub.ui.setStatusBadge({
+    text: _connected ? "Discord: Aktiv" : "",
+    icon: "radio",
+    status: _connected ? "ok" : "info",
+    tooltip: _connected ? "Discord Rich Presence aktiv" : "Discord getrennt",
+    popover: _connected
+      ? {
+          template: "action-bar",
+          badge: "Discord",
+          caption: _lastError || "Rich Presence verbunden",
+          buttons: [
+            { id: "update", label: "Aktualisieren", variant: "primary" },
+            { id: "disconnect", label: "Trennen", variant: "default" },
+          ],
+        }
+      : null,
+  });
 
   await self.hub.events.emit("discord-presence.status", {
     connected: _connected,
@@ -147,6 +160,23 @@ self.hub.events.on("plugin.discord-presence.tileAction", function (act) {
   if (act.itemId === "connect") connect();
   else if (act.itemId === "disconnect") disconnect();
   else if (act.itemId === "update") updatePresence();
+});
+self.hub.events.on("plugin.discord-presence.statusAction", function (act) {
+  if (!act) return;
+  if (act.actionId === "connect") connect();
+  else if (act.actionId === "disconnect") disconnect();
+  else if (act.actionId === "update") updatePresence();
+});
+self.hub.events.on("plugin.discord-presence.settingsAction", function (act) {
+  if (!act) return;
+  if (act.actionId === "connect") connect();
+  else if (act.actionId === "disconnect") disconnect();
+  else if (act.actionId === "update") updatePresence();
+});
+self.hub.events.on("plugin.discord-presence.settingsChanged", async function () {
+  await loadConfig();
+  if (_connected) await updatePresence();
+  else await publish();
 });
 
 self.hub.events.on("discord-presence.getStatus", function () {

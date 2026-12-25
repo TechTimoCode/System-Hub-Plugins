@@ -55,10 +55,19 @@ async function checkAll() {
 
   const updatedAt = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   await self.hub.tile.setData({ items: results, updatedAt: updatedAt });
-  await self.hub.ui.setStatusBadge(
-    "HTTP " + up + "/" + results.length,
-    down > 0 ? "error" : "ok"
-  );
+  await self.hub.ui.setStatusBadge({
+    text: "HTTP " + up + "/" + results.length,
+    icon: "activity",
+    status: down > 0 ? "error" : "ok",
+    tooltip: "HTTP-Monitor: " + up + " von " + results.length + " erreichbar",
+    actions: [{ id: "refresh", icon: "refresh", title: "Jetzt prüfen" }],
+    popover: {
+      template: "status-list",
+      badge: "HTTP-Monitor",
+      items: results,
+      updatedAt: updatedAt
+    }
+  });
   await self.hub.events.emit("http-monitor.status", {
     total: results.length,
     up: up,
@@ -70,6 +79,12 @@ async function checkAll() {
 
 self.hub.events.on("http-monitor.refresh", function () {
   checkAll();
+});
+self.hub.events.on("plugin.http-monitor.statusAction", function (act) {
+  if (act && act.actionId === "refresh") checkAll();
+});
+self.hub.events.on("plugin.http-monitor.settingsAction", function (act) {
+  if (act && act.actionId === "refresh") checkAll();
 });
 
 checkAll();
