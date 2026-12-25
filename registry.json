@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T15:08:23.213Z",
+  "updatedAt": "2026-12-25T17:00:18.889Z",
   "submitUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/issues/new?template=plugin-submission.yml",
   "plugins": [
     {
@@ -32,7 +32,14 @@
         "net:fetch:https://*",
         "events:emit"
       ],
-      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/http-monitor"
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/http-monitor",
+      "updatedAt": "2026-12-25T16:17:09+01:00",
+      "features": [
+        "status_bar",
+        "dashboard",
+        "settings",
+        "sidebar"
+      ]
     },
     {
       "id": "server-watcher",
@@ -69,7 +76,14 @@
         "events:emit",
         "notify:hud"
       ],
-      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/server-watcher"
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/server-watcher",
+      "updatedAt": "2026-12-25T16:17:09+01:00",
+      "features": [
+        "status_bar",
+        "dashboard",
+        "settings",
+        "sidebar"
+      ]
     },
     {
       "id": "openrgb-control",
@@ -100,7 +114,14 @@
         "events:emit",
         "notify:hud"
       ],
-      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/openrgb-control"
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/openrgb-control",
+      "updatedAt": "2026-12-25T16:17:09+01:00",
+      "features": [
+        "status_bar",
+        "dashboard",
+        "settings",
+        "sidebar"
+      ]
     },
     {
       "id": "media-control",
@@ -130,7 +151,15 @@
         "system:hud",
         "events:emit"
       ],
-      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/media-control"
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/media-control",
+      "updatedAt": "2026-12-25T16:17:09+01:00",
+      "features": [
+        "hud",
+        "status_bar",
+        "dashboard",
+        "settings",
+        "sidebar"
+      ]
     },
     {
       "id": "discord-presence",
@@ -161,7 +190,14 @@
         "events:emit",
         "notify:hud"
       ],
-      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/discord-presence"
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/discord-presence",
+      "updatedAt": "2026-12-25T16:17:09+01:00",
+      "features": [
+        "status_bar",
+        "dashboard",
+        "settings",
+        "sidebar"
+      ]
     },
     {
       "id": "wallpaper-control",
@@ -192,7 +228,13 @@
         "events:emit",
         "notify:hud"
       ],
-      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/wallpaper-control"
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/wallpaper-control",
+      "updatedAt": "2026-12-25T16:17:09+01:00",
+      "features": [
+        "dashboard",
+        "settings",
+        "sidebar"
+      ]
     },
     {
       "id": "vscode-bridge",
@@ -224,7 +266,14 @@
         "events:emit",
         "notify:hud"
       ],
-      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/vscode-bridge"
+      "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/vscode-bridge",
+      "updatedAt": "2026-12-25T16:17:09+01:00",
+      "features": [
+        "status_bar",
+        "dashboard",
+        "settings",
+        "sidebar"
+      ]
     }
   ]
 }
