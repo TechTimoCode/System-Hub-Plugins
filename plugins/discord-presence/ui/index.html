@@ -5,69 +5,837 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Discord Rich Presence</title>
   <style>
-    body { padding: 16px; background: var(--hub-bg, #0a0f1d); color: var(--hub-text, #e5e7eb); }
-    .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    h1 { margin: 0; font-size: 20px; font-weight: 600; }
-    .sub { margin: 4px 0 0; font-size: 13px; color: var(--hub-text-muted, #9ca3af); }
-    .card { background: #0d121f; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 8px; background: #6b7280; }
-    .dot.ok { background: #34d399; }
-    label { font-size: 12px; color: #9ca3af; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px; }
-    label.inline { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
-    input[type="text"], input[type="password"] { min-height: 36px; padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.35); color: #f3f4f6; font-size: 13px; outline: none; }
-    input:focus { border-color: rgba(34,211,238,0.55); }
-    button { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e5e7eb; font-size: 13px; font-weight: 500; cursor: pointer; }
-    button.primary { border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.14); color: #cffafe; }
-    .hint { font-size: 12px; color: #9ca3af; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #67e8f9; }
-    @media (max-width: 640px) { input[type="text"], input[type="password"] { font-size: 16px; } }
+    :root {
+      --bg-panel: rgba(14, 18, 30, 0.9);
+      --bg-input: #0a0e1a;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.13);
+      --accent: var(--hub-accent, #22d3ee);
+      --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+      --accent-border: color-mix(in srgb, var(--accent) 46%, transparent);
+      --text: var(--hub-text, #f0f2f8);
+      --muted: var(--hub-text-muted, #8e98b0);
+      --ok: #34d399;
+      --danger: #f87171;
+      --discord-surface: #1e1f22;
+      --discord-card: #2b2d31;
+      --discord-accent: #5865f2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background: transparent !important;
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    body {
+      padding: 4px 2px 32px;
+      overflow-y: auto;
+    }
+
+    .shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.9fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .preview-col {
+        position: static !important;
+        order: -1;
+      }
+    }
+
+    /* ── Panels (opaque-matte glass edge, Zero GPU-Blur) ── */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .status-copy {
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #64748b;
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.18);
+    }
+
+    .status-dot.ok {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+    }
+
+    .status-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #f4fbff;
+    }
+
+    button.primary:hover {
+      background: color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+
+    button.ghost:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .err-banner {
+      display: none;
+      margin: 12px 18px 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      background: rgba(248, 113, 113, 0.1);
+      color: #fecaca;
+      font-size: 12px;
+    }
+
+    /* ── Clean sectioned form with hairline dividers ── */
+    .section {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select {
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-border);
+    }
+
+    select option {
+      background: #101420;
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      input[type="text"], input[type="url"], select { font-size: 16px; }
+    }
+
+    /* ── Segmented control for Activity Type ── */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(6, 9, 18, 0.5);
+      border: 1px solid var(--line);
+    }
+
+    @media (max-width: 520px) {
+      .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .seg-btn {
+      min-height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .seg-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #f4fbff;
+    }
+
+    /* ── Placeholder chips ── */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .chip {
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      color: var(--accent);
+    }
+
+    /* ── Crisp Toggle Switches ── */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .toggle-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .toggle-copy span {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .toggle-copy small {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--line-strong);
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 2px;
+      top: 2px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(16px);
+      background: var(--accent);
+    }
+
+    /* ── Collapsible advanced block ── */
+    details.adv {
+      border-top: 1px solid var(--line);
+      padding: 14px 18px;
+    }
+
+    details.adv summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    details.adv summary:hover { color: var(--text); }
+    details.adv[open] summary { margin-bottom: 12px; color: var(--text); }
+    details.adv summary::after { content: "▾"; font-size: 11px; opacity: 0.7; }
+    details.adv[open] summary::after { content: "▴"; }
+
+    .save-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(6, 9, 18, 0.34);
+    }
+
+    .save-feedback {
+      font-size: 12px;
+      color: var(--ok);
+      min-height: 18px;
+    }
+
+    /* ── Right Column: Live Discord Preview ── */
+    .preview-col {
+      position: sticky;
+      top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preview-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .discord-profile-card {
+      background: var(--discord-surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .dc-header {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #b5bac1;
+      margin-bottom: 10px;
+    }
+
+    .dc-body {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .dc-art {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #1b2848 0%, #0e172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
+
+    .dc-small-art {
+      position: absolute;
+      right: -5px;
+      bottom: -5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #111625;
+      border: 2px solid var(--discord-surface);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .dc-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dc-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f2f3f5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dc-line {
+      font-size: 12.5px;
+      color: #dbdee1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dc-timer {
+      font-size: 12px;
+      color: #b5bac1;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .dc-buttons {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dc-btn-preview {
+      width: 100%;
+      min-height: 30px;
+      border-radius: 6px;
+      background: #4e5058;
+      border: none;
+      color: #f2f3f5;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Compact Member List Preview */
+    .dc-member {
+      background: var(--discord-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dc-avatar {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #5865f2, #22d3ee);
+      flex-shrink: 0;
+    }
+
+    .dc-avatar::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #23a55a;
+      border: 2px solid var(--discord-card);
+    }
+
+    .dc-member-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f2f3f5;
+      line-height: 1.25;
+    }
+
+    .dc-member-status {
+      font-size: 11.5px;
+      color: #b5bac1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dc-member-status strong {
+      color: #dbdee1;
+      font-weight: 600;
+    }
+
+    .info-note {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(14, 18, 30, 0.84);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .info-note strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-row-editor {
+      display: grid;
+      grid-template-columns: 0.9fr 1.4fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .btn-row-editor { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="header">
-      <div>
-        <h1>Discord Rich Presence</h1>
-        <p class="sub">Funktioniert sofort mit der offiziellen System-Hub-App über <code>system:discord</code>.</p>
-      </div>
-      <div class="row">
-        <button type="button" id="btn-connect" class="primary">Verbinden</button>
-        <button type="button" id="btn-disconnect">Trennen</button>
-      </div>
-    </header>
-
-    <section class="card">
-      <div class="row">
-        <div style="font-size:13px;font-weight:500;">
-          <span class="dot" id="st-dot"></span><span id="st-text">Getrennt</span>
+  <div class="shell">
+    <!-- Linke Spalte: Kompakte, saubere Einstellungen -->
+    <div class="panel">
+      <div class="status-strip">
+        <div class="status-copy">
+          <div class="status-badge">
+            <span class="status-dot" id="st-dot"></span>
+            <span id="st-text">Getrennt</span>
+          </div>
+          <div class="status-sub" id="st-sub">Sofort startbereit – keine App-Einrichtung nötig.</div>
         </div>
-        <button type="button" id="btn-update">Status senden</button>
+        <div class="btn-group">
+          <button type="button" id="btn-connect" class="primary">Verbinden</button>
+          <button type="button" id="btn-update">Senden</button>
+          <button type="button" id="btn-disconnect" class="ghost">Trennen</button>
+        </div>
       </div>
-      <div id="st-err" class="hint" style="color:#fca5a5;display:none;"></div>
-    </section>
 
-    <section class="card">
-      <label>Eigene Discord Application ID (optional)
-        <input id="inp-client-id" type="text" placeholder="Leer lassen für Standard (System-Hub)">
-      </label>
-      <div class="row">
-        <label>Standard-Detailtext
-          <input id="inp-details" type="text" placeholder="Deep Work Session">
+      <div id="st-err" class="err-banner"></div>
+
+      <!-- Auftritt -->
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">Auftritt in Discord</h3>
+          <span class="section-desc">Verb &amp; Fokus</span>
+        </div>
+
+        <div class="segmented" role="radiogroup" aria-label="Aktivitätstyp">
+          <button type="button" class="seg-btn active" data-type="0">Spielt</button>
+          <button type="button" class="seg-btn" data-type="2">Hört</button>
+          <button type="button" class="seg-btn" data-type="3">Schaut</button>
+          <button type="button" class="seg-btn" data-type="5">Tritt an</button>
+        </div>
+
+        <label class="field">Text in der Mitgliederliste (Status-Display)
+          <select id="sel-display-type">
+            <option value="0">App-Name anzeigen (System-Hub)</option>
+            <option value="1">Status-Zeile hervorheben (Projekt &amp; Modus)</option>
+            <option value="2">Detail-Zeile hervorheben (Tätigkeit)</option>
+          </select>
         </label>
-        <label>Large-Image Asset-Key
-          <input id="inp-large-img" type="text" placeholder="system-hub-logo">
-        </label>
+      </section>
+
+      <!-- Texte -->
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">Texte &amp; Platzhalter</h3>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">Detail-Zeile (oben)
+            <input id="inp-details" type="text" placeholder="Arbeitet im Fokus">
+          </label>
+          <label class="field">Status-Zeile (unten)
+            <input id="inp-state" type="text" placeholder="{project} • {mode}">
+          </label>
+        </div>
+
+        <div class="chip-row">
+          <span class="chip-label">Einfügen:</span>
+          <button type="button" class="chip" data-insert="{project}">{project}</button>
+          <button type="button" class="chip" data-insert="{mode}">{mode}</button>
+          <button type="button" class="chip" data-insert="{icon}">{icon}</button>
+        </div>
+      </section>
+
+      <!-- Verhalten & Timer -->
+      <section class="section">
+        <h3 class="section-title">Timer &amp; Verhalten</h3>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span class="toggle-copy">
+              <span>Laufender Sitzungs-Timer</span>
+              <small>Zeigt die vergangene Zeit direkt in deiner Discord-Aktivität.</small>
+            </span>
+            <span class="switch"><input id="chk-timestamp" type="checkbox" checked><span class="switch-track"></span></span>
+          </label>
+
+          <label class="toggle-row">
+            <span class="toggle-copy">
+              <span>Timer bei Moduswechsel neu starten</span>
+              <small>Zählt für jeden neuen Arbeitsmodus frisch ab 00:00.</small>
+            </span>
+            <span class="switch"><input id="chk-reset-timer" type="checkbox"><span class="switch-track"></span></span>
+          </label>
+
+          <label class="toggle-row">
+            <span class="toggle-copy">
+              <span>Aktives Projekt einbinden</span>
+              <small>Ersetzt <code>{project}</code> durch deinen aktuellen Projektnamen.</small>
+            </span>
+            <span class="switch"><input id="chk-show-project" type="checkbox" checked><span class="switch-track"></span></span>
+          </label>
+
+          <label class="toggle-row">
+            <span class="toggle-copy">
+              <span>Automatisch beim Start verbinden</span>
+              <small>Aktiviert Rich Presence direkt beim Öffnen von System-Hub.</small>
+            </span>
+            <span class="switch"><input id="chk-autoconnect" type="checkbox"><span class="switch-track"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Buttons -->
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">Buttons (optional, max. 2)</h3>
+          <span class="section-desc">HTTPS-Links in deiner Profilkarte</span>
+        </div>
+        <div class="btn-row-editor">
+          <input id="inp-btn1-label" type="text" maxlength="32" placeholder="Button 1 Label (z. B. Website)">
+          <input id="inp-btn1-url" type="url" placeholder="https://...">
+        </div>
+        <div class="btn-row-editor">
+          <input id="inp-btn2-label" type="text" maxlength="32" placeholder="Button 2 Label (optional)">
+          <input id="inp-btn2-url" type="url" placeholder="https://...">
+        </div>
+      </section>
+
+      <!-- Erweitert (Assets + optionale eigene App-ID) -->
+      <details class="adv">
+        <summary>Erweitert · Bilder &amp; eigene Application ID</summary>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="grid-2">
+            <label class="field">Large-Image Asset-Key
+              <input id="inp-large-img" type="text" placeholder="system-hub-logo">
+            </label>
+            <label class="field">Large-Image Hover-Text
+              <input id="inp-large-text" type="text" placeholder="System-Hub">
+            </label>
+          </div>
+          <div class="grid-2">
+            <label class="field">Small-Image Asset-Key (optional)
+              <input id="inp-small-img" type="text" placeholder="z. B. focus-badge">
+            </label>
+            <label class="field">Small-Image Hover-Text
+              <input id="inp-small-text" type="text" placeholder="z. B. Im Fokus">
+            </label>
+          </div>
+          <label class="field">Eigene Discord Application ID (optional)
+            <input id="inp-client-id" type="text" placeholder="Leer lassen für Standard (System-Hub)">
+          </label>
+        </div>
+      </details>
+
+      <div class="save-bar">
+        <span class="save-feedback" id="save-feedback"></span>
+        <button type="button" id="btn-save" class="primary">Speichern &amp; übernehmen</button>
       </div>
-      <div class="row">
-        <label class="inline"><input id="chk-autoconnect" type="checkbox"> Automatisch beim Start verbinden</label>
-        <label class="inline"><input id="chk-show-project" type="checkbox" checked> Aktiven Projektnamen anzeigen</label>
+    </div>
+
+    <!-- Rechte Spalte: Live Discord-Vorschau -->
+    <aside class="preview-col">
+      <div>
+        <div class="preview-label">
+          <span>Live-Vorschau · Profilkarte</span>
+          <span id="pv-mode-chip" style="font-weight:500;"></span>
+        </div>
+        <div class="discord-profile-card">
+          <div class="dc-header" id="pv-header">Spielt</div>
+          <div class="dc-body">
+            <div class="dc-art">
+              SH
+              <span class="dc-small-art" id="pv-small-badge">●</span>
+            </div>
+            <div class="dc-meta">
+              <div class="dc-name" id="pv-app-name">System-Hub</div>
+              <div class="dc-line" id="pv-details">Arbeitet im Fokus</div>
+              <div class="dc-line" id="pv-state">System-Hub • Fokus</div>
+              <div class="dc-timer" id="pv-timer">00:00 abgelaufen</div>
+            </div>
+          </div>
+          <div class="dc-buttons" id="pv-buttons"></div>
+        </div>
       </div>
-      <div class="row" style="justify-content:flex-end;">
-        <button type="button" id="btn-save" class="primary">Speichern</button>
+
+      <div>
+        <div class="preview-label"><span>Mitgliederliste (kompakt)</span></div>
+        <div class="dc-member">
+          <div class="dc-avatar"></div>
+          <div style="min-width:0;flex:1;">
+            <div class="dc-member-name">Du</div>
+            <div class="dc-member-status" id="pv-member-line">Spielt <strong>System-Hub</strong></div>
+          </div>
+        </div>
       </div>
-    </section>
+
+      <div class="info-note">
+        <strong>Gut zu wissen (Discord-Priorität):</strong><br>
+        Discord erlaubt keiner App, sich per API dauerhaft vor laufende Spiele oder andere Aktivitäten zu erzwingen – die Reihenfolge legt Discord selbst fest. Im Profil werden mehrere Aktivitäten jedoch parallel angezeigt; mit <strong>Status-Display</strong> oben wählst du, welche Info in der Mitgliederliste direkt hervorgehoben wird.
+      </div>
+    </aside>
   </div>
   <script src="main.js"></script>
 </body>

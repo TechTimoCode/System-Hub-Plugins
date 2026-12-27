@@ -1,8 +1,8 @@
 {
   "id": "discord-presence",
   "name": "Discord Rich Presence",
-  "version": "1.2.0",
-  "description": "Zeigt deinen aktiven Modus und optional das aktuelle Projekt als Discord-Status (system:discord).",
+  "version": "1.3.0",
+  "description": "Zeigt Modus, Projekt, Live-Timer, Aktivitätstyp und Buttons direkt in Discord – mit Live-Vorschau und ohne App-Einrichtung.",
   "icon": "radio",
   "platforms": ["desktop"],
   "mobileReady": false,
@@ -16,7 +16,7 @@
     },
     {
       "type": "sidebar",
-      "label": "Discord",
+      "label": "Discord Rich Presence",
       "entry": "ui/index.html",
       "defaultPinned": false
     },
@@ -31,21 +31,53 @@
       "type": "settings_section",
       "section": "integrationen",
       "label": "Discord Rich Presence",
-      "description": "Verbinde deinen aktiven Modus und dein Projekt direkt mit Discord – standardmäßig ohne eigene App-Einrichtung.",
-      "keywords": "Discord Presence Status Client ID Application",
+      "description": "Steuere Status-Text, Aktivitätstyp, Timer, Member-Anzeige und Verbindung direkt hier – die erweiterte Ansicht mit Live-Vorschau findest du über „Öffnen“.",
+      "keywords": "Discord Presence Status Client ID Application Timer Buttons Aktivität",
       "fields": [
         {
-          "key": "clientId",
-          "type": "text",
-          "label": "Eigene Application ID (optional)",
-          "placeholder": "Standard: System-Hub (leer lassen)",
-          "description": "Leer lassen, um die offizielle System-Hub-App zu nutzen. Nur nötig, wenn du einen eigenen App-Namen oder eigene Assets im Discord Developer Portal verwenden willst."
+          "key": "activityType",
+          "type": "select",
+          "label": "Aktivitätstyp",
+          "default": "0",
+          "options": [
+            { "value": "0", "label": "Spielt System-Hub" },
+            { "value": "2", "label": "Hört System-Hub" },
+            { "value": "3", "label": "Schaut System-Hub" },
+            { "value": "5", "label": "Tritt an in System-Hub" }
+          ]
         },
         {
-          "key": "autoConnect",
+          "key": "statusDisplayType",
+          "type": "select",
+          "label": "In der Mitgliederliste zeigen",
+          "default": "0",
+          "description": "Wählt, welche Zeile Discord kompakt neben deinem Namen hervorhebt.",
+          "options": [
+            { "value": "0", "label": "App-Name (System-Hub)" },
+            { "value": "1", "label": "Status-Zeile (Projekt & Modus)" },
+            { "value": "2", "label": "Detail-Zeile (Tätigkeit)" }
+          ]
+        },
+        {
+          "key": "defaultDetails",
+          "type": "text",
+          "label": "Detail-Zeile",
+          "default": "Arbeitet im Fokus",
+          "placeholder": "z. B. Arbeitet im Fokus"
+        },
+        {
+          "key": "stateTemplate",
+          "type": "text",
+          "label": "Status-Zeile",
+          "default": "{project} • {mode}",
+          "placeholder": "{project} • {mode}",
+          "description": "Platzhalter: {project}, {mode}, {icon}"
+        },
+        {
+          "key": "showTimestamp",
           "type": "toggle",
-          "label": "Automatisch verbinden",
-          "default": false
+          "label": "Laufenden Sitzungs-Timer anzeigen",
+          "default": true
         },
         {
           "key": "showProject",
@@ -54,11 +86,17 @@
           "default": true
         },
         {
-          "key": "defaultDetails",
+          "key": "autoConnect",
+          "type": "toggle",
+          "label": "Automatisch verbinden",
+          "default": false
+        },
+        {
+          "key": "clientId",
           "type": "text",
-          "label": "Standard-Statustext",
-          "default": "Arbeitet im Fokus",
-          "placeholder": "Arbeitet im Fokus"
+          "label": "Eigene Application ID (optional)",
+          "placeholder": "Standard: System-Hub (leer lassen)",
+          "description": "Leer lassen für die offizielle System-Hub-App."
         },
         {
           "type": "action-row",

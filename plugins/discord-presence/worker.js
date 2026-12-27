@@ -4,41 +4,131 @@
 
 const CONFIG_PATH = "plugins/discord-presence/config.json";
 const DEFAULT_CLIENT_ID = "1528391739474444371";
+const ALLOWED_TYPES = new Set([0, 2, 3, 5]);
+const ALLOWED_DISPLAY_TYPES = new Set([0, 1, 2]);
 
 let _cfg = {
   clientId: "",
   autoConnect: false,
   showProject: true,
+  showTimestamp: true,
+  resetTimerOnMode: false,
+  activityType: 0,
+  statusDisplayType: 0,
   largeImage: "system-hub-logo",
   largeText: "System-Hub",
+  smallImage: "",
+  smallText: "",
   defaultDetails: "Arbeitet im Fokus",
+  stateTemplate: "{project} • {mode}",
+  buttons: [],
   modeDetails: {},
 };
+
+let _connected = false;
+let _lastError = null;
+let _connectedAtSec = 0;
+let _currentMode = { modeId: "puttering", label: "Fokus", icon: "" };
+let _currentProject = "";
 
 function effectiveClientId() {
   return String(_cfg.clientId || "").trim() || DEFAULT_CLIENT_ID;
 }
-let _connected = false;
-let _lastError = null;
-let _currentMode = { modeId: "puttering", label: "Puttering", icon: "" };
-let _currentProject = "";
+
+function cleanText(val, fallback) {
+  const s = String(val ?? "").trim();
+  if (!s || s === "-" || s === "–") return fallback;
+  return s;
+}
+
+function sanitizeButtons(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const label = String(item.label || "").trim().slice(0, 32);
+    const url = String(item.url || "").trim().slice(0, 512);
+    if (!label || !url) continue;
+    if (!/^https?:\/\//i.test(url)) continue;
+    out.push({ label, url });
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
+function normalizeConfig(parsed) {
+  const rawType = Number(parsed.activityType);
+  const rawDisplay = Number(parsed.statusDisplayType);
+  return {
+    clientId: String(parsed.clientId || "").trim(),
+    autoConnect: !!parsed.autoConnect,
+    showProject: parsed.showProject !== false,
+    showTimestamp: parsed.showTimestamp !== false,
+    resetTimerOnMode: !!parsed.resetTimerOnMode,
+    activityType: ALLOWED_TYPES.has(rawType) ? rawType : 0,
+    statusDisplayType: ALLOWED_DISPLAY_TYPES.has(rawDisplay) ? rawDisplay : 0,
+    largeImage: cleanText(parsed.largeImage, "system-hub-logo"),
+    largeText: cleanText(parsed.largeText, "System-Hub"),
+    smallImage: String(parsed.smallImage || "").trim(),
+    smallText: String(parsed.smallText || "").trim(),
+    defaultDetails: cleanText(parsed.defaultDetails, "Arbeitet im Fokus"),
+    stateTemplate: cleanText(parsed.stateTemplate, "{project} • {mode}"),
+    buttons: sanitizeButtons(parsed.buttons),
+    modeDetails: parsed.modeDetails && typeof parsed.modeDetails === "object" ? parsed.modeDetails : {},
+  };
+}
 
 async function loadConfig() {
   try {
     const raw = await self.hub.vault.read(CONFIG_PATH);
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object") {
-      _cfg = {
-        clientId: String(parsed.clientId || "").trim(),
-        autoConnect: !!parsed.autoConnect,
-        showProject: parsed.showProject !== false,
-        largeImage: String(parsed.largeImage || "system-hub-logo").trim(),
-        largeText: String(parsed.largeText || "System-Hub").trim(),
-        defaultDetails: String(parsed.defaultDetails || "Arbeitet im Fokus").trim(),
-        modeDetails: parsed.modeDetails && typeof parsed.modeDetails === "object" ? parsed.modeDetails : {},
-      };
+      _cfg = normalizeConfig(parsed);
     }
   } catch (_) {}
+}
+
+function renderTemplate(tpl) {
+  const project = _cfg.showProject && _currentProject ? _currentProject : "System-Hub";
+  const modeLabel = _currentMode.label || _currentMode.modeId || "Aktiv";
+  const icon = _currentMode.icon ? `${_currentMode.icon} ` : "";
+  const out = String(tpl || "")
+    .replace(/\{project\}/g, project)
+    .replace(/\{mode\}/g, modeLabel)
+    .replace(/\{icon\}/g, _currentMode.icon || "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s•·|-]+|[\s•·|-]+$/g, "")
+    .trim();
+  if (out) return out;
+  return `${project} • ${icon}${modeLabel}`;
+}
+
+function buildPresence() {
+  const modeKey = String(_currentMode.modeId || "").toLowerCase();
+  const detailsTpl = cleanText(_cfg.modeDetails[modeKey], _cfg.defaultDetails);
+  const details = renderTemplate(detailsTpl).slice(0, 128);
+  const state = renderTemplate(_cfg.stateTemplate).slice(0, 128);
+
+  const payload = {
+    type: _cfg.activityType,
+    status_display_type: _cfg.statusDisplayType,
+    details: details.length >= 2 ? details : "Arbeitet im Fokus",
+    state: state.length >= 2 ? state : "System-Hub",
+    large_image: _cfg.largeImage,
+    large_text: _cfg.largeText,
+  };
+  if (_cfg.smallImage) {
+    payload.small_image = _cfg.smallImage;
+    if (_cfg.smallText) payload.small_text = _cfg.smallText;
+  }
+  if (_cfg.showTimestamp) {
+    if (!_connectedAtSec) _connectedAtSec = Math.floor(Date.now() / 1000);
+    payload.start_timestamp = _connectedAtSec;
+  }
+  if (_cfg.buttons.length > 0) {
+    payload.buttons = _cfg.buttons;
+  }
+  return payload;
 }
 
 async function publish() {
@@ -46,7 +136,7 @@ async function publish() {
     caption: _connected ? "Discord verbunden" : "Discord getrennt",
     buttons: _connected
       ? [
-          { id: "update", label: "Status aktualisieren", variant: "primary" },
+          { id: "update", label: "Aktualisieren", variant: "primary" },
           { id: "disconnect", label: "Trennen", variant: "default" },
         ]
       : [{ id: "connect", label: "Verbinden", variant: "primary" }],
@@ -76,23 +166,14 @@ async function publish() {
     config: _cfg,
     currentMode: _currentMode,
     currentProject: _currentProject,
+    connectedAtSec: _connectedAtSec,
   });
 }
 
 async function updatePresence() {
   if (!_connected) return;
-  const prefix = _cfg.showProject && _currentProject ? _currentProject : "System-Hub";
-  const modeLabel = _currentMode.label || _currentMode.modeId || "Aktiv";
-  const stateText = `${prefix} • ${_currentMode.icon ? _currentMode.icon + " " : ""}${modeLabel}`;
-  const modeKey = String(_currentMode.modeId || "").toLowerCase();
-  const detailsText = String(_cfg.modeDetails[modeKey] || _cfg.defaultDetails || "System-Hub");
   try {
-    await self.hub.system.discord.update({
-      state: stateText,
-      details: detailsText,
-      large_image: _cfg.largeImage,
-      large_text: _cfg.largeText,
-    });
+    await self.hub.system.discord.update(buildPresence());
     _lastError = null;
   } catch (err) {
     _connected = false;
@@ -109,6 +190,7 @@ async function connect() {
     _connected = !!(st && st.connected);
     _lastError = (st && st.last_error) || null;
     if (_connected) {
+      if (!_connectedAtSec) _connectedAtSec = Math.floor(Date.now() / 1000);
       await updatePresence();
       await self.hub.ui.notify("Discord", "Rich Presence verbunden", "info");
     }
@@ -126,16 +208,22 @@ async function disconnect() {
   } catch (_) {}
   _connected = false;
   _lastError = null;
+  _connectedAtSec = 0;
   await publish();
 }
 
 self.hub.events.on("system.mode.changed", function (payload) {
   if (!payload || !payload.modeId) return;
+  const nextId = String(payload.modeId);
+  const changed = nextId !== _currentMode.modeId;
   _currentMode = {
-    modeId: String(payload.modeId),
+    modeId: nextId,
     label: String(payload.label || payload.modeId),
     icon: String(payload.icon || ""),
   };
+  if (changed && _cfg.resetTimerOnMode && _connected) {
+    _connectedAtSec = Math.floor(Date.now() / 1000);
+  }
   if (_connected) updatePresence();
 });
 
@@ -189,6 +277,7 @@ loadConfig().then(async () => {
     const st = await self.hub.system.discord.getState();
     _connected = !!(st && st.connected);
     _lastError = (st && st.last_error) || null;
+    if (_connected && !_connectedAtSec) _connectedAtSec = Math.floor(Date.now() / 1000);
   } catch (_) {}
   if (_cfg.autoConnect && !_connected) {
     await connect();
