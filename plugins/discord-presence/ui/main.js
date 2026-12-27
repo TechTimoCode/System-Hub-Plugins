@@ -8,6 +8,12 @@ const TYPE_VERBS = {
   5: "Tritt an in",
 };
 
+const PRESETS = {
+  standard: { activityType: 0, statusDisplayType: 0 },
+  gaming: { activityType: 3, statusDisplayType: 1, showTimestamp: true },
+  focus: { activityType: 2, statusDisplayType: 2, showTimestamp: true },
+};
+
 let cfg = {
   clientId: "",
   autoConnect: false,
@@ -87,6 +93,29 @@ function setActiveTypeButton(typeVal) {
   });
 }
 
+function syncPresetHighlight(draft) {
+  document.querySelectorAll(".preset-card[data-preset]").forEach((card) => {
+    const p = PRESETS[card.dataset.preset];
+    if (!p) return;
+    const matchType = Number(draft.activityType) === p.activityType;
+    const matchDisplay = Number(draft.statusDisplayType) === p.statusDisplayType;
+    const matchTimer = typeof p.showTimestamp === "boolean" ? draft.showTimestamp === p.showTimestamp : true;
+    card.classList.toggle("active", matchType && matchDisplay && matchTimer);
+  });
+}
+
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  setActiveTypeButton(p.activityType);
+  document.getElementById("sel-display-type").value = String(p.statusDisplayType);
+  if (typeof p.showTimestamp === "boolean") {
+    document.getElementById("chk-timestamp").checked = p.showTimestamp;
+  }
+  updatePreview();
+  showFeedback("Profil übernommen – noch speichern");
+}
+
 function syncForm() {
   setActiveTypeButton(cfg.activityType);
   document.getElementById("sel-display-type").value = String(cfg.statusDisplayType ?? 0);
@@ -127,12 +156,15 @@ function updatePreview() {
   const details = renderTemplate(draft.defaultDetails, draft);
   const state = renderTemplate(draft.stateTemplate, draft);
   const appName = draft.largeText || "System-Hub";
+  const simGame = !!document.getElementById("chk-sim-game")?.checked;
+
+  syncPresetHighlight(draft);
 
   document.getElementById("pv-header").textContent = verb;
   document.getElementById("pv-app-name").textContent = appName;
   document.getElementById("pv-details").textContent = details;
   document.getElementById("pv-state").textContent = state;
-  document.getElementById("pv-mode-chip").textContent = currentMode.label || "";
+  document.getElementById("pv-mode-chip").textContent = currentMode.label || "Aktiv";
 
   const timerEl = document.getElementById("pv-timer");
   if (draft.showTimestamp) {
@@ -155,13 +187,37 @@ function updatePreview() {
     btnsWrap.appendChild(div);
   }
 
+  const gameCard = document.getElementById("pv-game-card");
+  if (gameCard) gameCard.classList.toggle("visible", simGame);
+
+  const coexistNote = document.getElementById("pv-coexist-note");
+  if (coexistNote) {
+    coexistNote.classList.toggle("visible", simGame);
+    if (simGame) {
+      if (draft.activityType === 2 || draft.activityType === 3) {
+        coexistNote.classList.remove("warn");
+        coexistNote.textContent = "Eigener Aktivitäts-Slot – bleibt im Profil sauber neben laufenden Spielen sichtbar.";
+      } else {
+        coexistNote.classList.add("warn");
+        coexistNote.textContent = "Gleicher Slot wie Spiele – nutze „Neben Spielen“ (Schaut/Hört), damit beide im Profil sauber parallel laufen.";
+      }
+    }
+  }
+
   const memberEl = document.getElementById("pv-member-line");
-  memberEl.textContent = `${verb} `;
-  const strong = document.createElement("strong");
-  if (draft.statusDisplayType === 1) strong.textContent = state;
-  else if (draft.statusDisplayType === 2) strong.textContent = details;
-  else strong.textContent = appName;
-  memberEl.appendChild(strong);
+  if (simGame) {
+    memberEl.textContent = "Spielt ";
+    const strongGame = document.createElement("strong");
+    strongGame.textContent = "Minecraft";
+    memberEl.appendChild(strongGame);
+  } else {
+    memberEl.textContent = `${verb} `;
+    const strong = document.createElement("strong");
+    if (draft.statusDisplayType === 1) strong.textContent = state;
+    else if (draft.statusDisplayType === 2) strong.textContent = details;
+    else strong.textContent = appName;
+    memberEl.appendChild(strong);
+  }
 }
 
 function showError(msg) {
@@ -225,17 +281,23 @@ function validateButtons(draft) {
   }
 }
 
-async function saveConfig() {
+async function saveConfig({ reload = true } = {}) {
   const draft = readDraftFromForm();
   validateButtons(draft);
   cfg = draft;
   showError("");
   await window.hub.vault.write(CONFIG_PATH, JSON.stringify(cfg, null, 2));
-  await window.hub.events.emit("discord-presence.command", { cmd: "reload" });
+  if (reload) {
+    await window.hub.events.emit("discord-presence.command", { cmd: "reload" });
+  }
   showFeedback("Gespeichert");
 }
 
 // Event-Bindings
+document.querySelectorAll(".preset-card[data-preset]").forEach((card) => {
+  card.addEventListener("click", () => applyPreset(card.dataset.preset));
+});
+
 document.querySelectorAll(".seg-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     setActiveTypeButton(btn.dataset.type);
@@ -268,11 +330,11 @@ document.querySelectorAll("input, select").forEach((el) => {
 });
 
 document.getElementById("btn-save").addEventListener("click", () => {
-  saveConfig().catch((err) => showError(String(err && err.message ? err.message : err)));
+  saveConfig({ reload: true }).catch((err) => showError(String(err && err.message ? err.message : err)));
 });
 document.getElementById("btn-connect").addEventListener("click", async () => {
   try {
-    await saveConfig();
+    await saveConfig({ reload: false });
     await window.hub.events.emit("discord-presence.command", { cmd: "connect" });
   } catch (err) {
     showError(String(err && err.message ? err.message : err));
@@ -283,8 +345,7 @@ document.getElementById("btn-disconnect").addEventListener("click", () => {
 });
 document.getElementById("btn-update").addEventListener("click", async () => {
   try {
-    await saveConfig();
-    await window.hub.events.emit("discord-presence.command", { cmd: "update" });
+    await saveConfig({ reload: true });
   } catch (err) {
     showError(String(err && err.message ? err.message : err));
   }

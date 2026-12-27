@@ -3,56 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
   <title>Discord Rich Presence</title>
   <style>
     :root {
-      --bg-panel: rgba(14, 18, 30, 0.9);
-      --bg-input: #0a0e1a;
+      color-scheme: dark;
+      --bg-panel: rgba(15, 20, 34, 0.88);
+      --bg-panel-soft: rgba(15, 20, 34, 0.72);
+      --bg-input: #0a0f1d;
       --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.13);
+      --line-strong: rgba(255, 255, 255, 0.14);
       --accent: var(--hub-accent, #22d3ee);
-      --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+      --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
       --accent-border: color-mix(in srgb, var(--accent) 46%, transparent);
       --text: var(--hub-text, #f0f2f8);
       --muted: var(--hub-text-muted, #8e98b0);
       --ok: #34d399;
-      --danger: #f87171;
+      --ok-soft: rgba(52, 211, 153, 0.12);
+      --ok-border: rgba(52, 211, 153, 0.34);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.1);
+      --warn-border: rgba(251, 191, 36, 0.32);
       --discord-surface: #1e1f22;
       --discord-card: #2b2d31;
-      --discord-accent: #5865f2;
+      --discord-game: #232428;
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
     }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
 
     html, body {
+      color-scheme: dark;
       background: transparent !important;
       color: var(--text);
       margin: 0;
       padding: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    body {
+      padding: 4px 4px 36px;
+      overflow-y: auto;
     }
 
     button, input, select {
       font-family: inherit;
     }
 
-    body {
-      padding: 4px 2px 32px;
-      overflow-y: auto;
-    }
-
     .shell {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.9fr);
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .shell {
         grid-template-columns: 1fr;
       }
@@ -62,7 +78,7 @@
       }
     }
 
-    /* ── Panels (opaque-matte glass edge, Zero GPU-Blur) ── */
+    /* ── Matte panels with thin glass edge (Zero GPU-Blur) ── */
     .panel {
       background: var(--bg-panel);
       border: 1px solid var(--line);
@@ -77,20 +93,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
-      padding: 13px 18px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--line);
+      background: rgba(10, 14, 26, 0.38);
     }
 
     .status-copy {
       min-width: 0;
-      flex: 1 1 200px;
+      flex: 1 1 210px;
     }
 
     .status-badge {
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
     }
@@ -100,18 +117,18 @@
       height: 8px;
       border-radius: 999px;
       background: #64748b;
-      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.18);
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.2);
     }
 
     .status-dot.ok {
       background: var(--ok);
-      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
     }
 
     .status-sub {
       font-size: 12px;
       color: var(--muted);
-      font-weight: 400;
+      margin-top: 1px;
     }
 
     .btn-group {
@@ -172,13 +189,13 @@
       margin: 12px 18px 0;
       padding: 9px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(248, 113, 113, 0.28);
+      border: 1px solid rgba(248, 113, 113, 0.3);
       background: rgba(248, 113, 113, 0.1);
       color: #fecaca;
       font-size: 12px;
     }
 
-    /* ── Clean sectioned form with hairline dividers ── */
+    /* ── Sections ── */
     .section {
       padding: 18px;
       border-bottom: 1px solid var(--line);
@@ -187,7 +204,7 @@
       gap: 13px;
     }
 
-    .section:last-child {
+    .section:last-of-type {
       border-bottom: none;
     }
 
@@ -206,11 +223,84 @@
     }
 
     .section-desc {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       margin: 0;
     }
 
+    /* ── 1-Click Presets ── */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    @media (max-width: 640px) {
+      .preset-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preset-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      text-align: left;
+      gap: 4px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(8, 12, 24, 0.56);
+      color: var(--text);
+      min-height: 72px;
+    }
+
+    .preset-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--line-strong);
+    }
+
+    .preset-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .preset-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 4px 6px;
+    }
+
+    .preset-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .preset-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+
+    .preset-meta {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+      font-weight: 400;
+    }
+
+    /* ── Inputs & Grid ── */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -264,7 +354,7 @@
       gap: 6px;
       padding: 4px;
       border-radius: 11px;
-      background: rgba(6, 9, 18, 0.5);
+      background: rgba(6, 9, 18, 0.62);
       border: 1px solid var(--line);
     }
 
@@ -323,7 +413,7 @@
     .toggle-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
 
     .toggle-row {
@@ -419,13 +509,15 @@
     details.adv[open] summary::after { content: "▴"; }
 
     .save-bar {
+      position: sticky;
+      bottom: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding: 12px 18px;
       border-top: 1px solid var(--line);
-      background: rgba(6, 9, 18, 0.34);
+      background: rgba(11, 15, 28, 0.96);
     }
 
     .save-feedback {
@@ -434,7 +526,17 @@
       min-height: 18px;
     }
 
-    /* ── Right Column: Live Discord Preview ── */
+    .btn-row-editor {
+      display: grid;
+      grid-template-columns: 0.9fr 1.4fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .btn-row-editor { grid-template-columns: 1fr; }
+    }
+
+    /* ── Right Column: Live Discord Preview & Coexistence Simulator ── */
     .preview-col {
       position: sticky;
       top: 4px;
@@ -443,31 +545,85 @@
       gap: 14px;
     }
 
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     .preview-label {
       font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
       letter-spacing: 0.02em;
-      margin: 0 0 8px;
-      display: flex;
+      margin: 0;
+    }
+
+    .sim-toggle {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .sim-toggle:hover {
+      color: var(--text);
+    }
+
+    .sim-toggle input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .discord-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .discord-profile-card {
       background: var(--discord-surface);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
-      padding: 14px;
+      padding: 13px 14px;
+    }
+
+    .discord-profile-card.game-card {
+      display: none;
+      background: var(--discord-game);
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .discord-profile-card.game-card.visible {
+      display: block;
     }
 
     .dc-header {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: #b5bac1;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dc-slot-pill {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #dbdee1;
     }
 
     .dc-body {
@@ -478,8 +634,8 @@
 
     .dc-art {
       position: relative;
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       border-radius: 10px;
       background: linear-gradient(145deg, #1b2848 0%, #0e172a 100%);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -488,24 +644,30 @@
       justify-content: center;
       color: var(--accent);
       font-weight: 700;
-      font-size: 18px;
+      font-size: 17px;
       letter-spacing: -0.04em;
       flex-shrink: 0;
+    }
+
+    .dc-art.game-art {
+      background: linear-gradient(145deg, #2d4c2f 0%, #192b1b 100%);
+      color: #86efac;
+      font-size: 15px;
     }
 
     .dc-small-art {
       position: absolute;
       right: -5px;
       bottom: -5px;
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       border-radius: 999px;
       background: #111625;
       border: 2px solid var(--discord-surface);
       display: none;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
+      font-size: 9px;
       color: var(--ok);
       font-weight: 700;
     }
@@ -528,7 +690,7 @@
     }
 
     .dc-line {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #dbdee1;
       white-space: nowrap;
       overflow: hidden;
@@ -536,14 +698,14 @@
     }
 
     .dc-timer {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #b5bac1;
       font-variant-numeric: tabular-nums;
       margin-top: 2px;
     }
 
     .dc-buttons {
-      margin-top: 12px;
+      margin-top: 11px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -551,7 +713,7 @@
 
     .dc-btn-preview {
       width: 100%;
-      min-height: 30px;
+      min-height: 29px;
       border-radius: 6px;
       background: #4e5058;
       border: none;
@@ -562,6 +724,28 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
+    }
+
+    /* Slot coexistence status pill */
+    .coexist-note {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-soft);
+      color: #d1fae5;
+    }
+
+    .coexist-note.visible {
+      display: block;
+    }
+
+    .coexist-note.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-soft);
+      color: #fef3c7;
     }
 
     /* Compact Member List Preview */
@@ -619,7 +803,7 @@
     .info-note {
       padding: 13px 14px;
       border-radius: 12px;
-      background: rgba(14, 18, 30, 0.84);
+      background: var(--bg-panel-soft);
       border: 1px solid var(--line);
       font-size: 12px;
       line-height: 1.5;
@@ -631,20 +815,18 @@
       font-weight: 600;
     }
 
-    .btn-row-editor {
-      display: grid;
-      grid-template-columns: 0.9fr 1.4fr;
-      gap: 8px;
-    }
-
-    @media (max-width: 560px) {
-      .btn-row-editor { grid-template-columns: 1fr; }
+    .info-list {
+      margin: 6px 0 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
   </style>
 </head>
 <body>
   <div class="shell">
-    <!-- Linke Spalte: Kompakte, saubere Einstellungen -->
+    <!-- Linke Spalte: Einstellungen -->
     <div class="panel">
       <div class="status-strip">
         <div class="status-copy">
@@ -662,6 +844,35 @@
       </div>
 
       <div id="st-err" class="err-banner"></div>
+
+      <!-- 1-Klick-Presets -->
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">Schnell-Profile</h3>
+          <span class="section-desc">Mit einem Klick passend einstellen</span>
+        </div>
+        <div class="preset-grid" id="preset-grid">
+          <button type="button" class="preset-card" data-preset="standard">
+            <span class="preset-top">
+              <span class="preset-name">Standard</span>
+            </span>
+            <span class="preset-meta">Spielt System-Hub · klassischer Status</span>
+          </button>
+          <button type="button" class="preset-card" data-preset="gaming">
+            <span class="preset-top">
+              <span class="preset-name">Neben Spielen</span>
+              <span class="preset-tag">Empfohlen</span>
+            </span>
+            <span class="preset-meta">Schaut · Projekt &amp; Modus + Timer</span>
+          </button>
+          <button type="button" class="preset-card" data-preset="focus">
+            <span class="preset-top">
+              <span class="preset-name">Fokus-Status</span>
+            </span>
+            <span class="preset-meta">Hört · Detail-Zeile im Vordergrund</span>
+          </button>
+        </div>
+      </section>
 
       <!-- Auftritt -->
       <section class="section">
@@ -763,7 +974,7 @@
         </div>
       </section>
 
-      <!-- Erweitert (Assets + optionale eigene App-ID) -->
+      <!-- Erweitert -->
       <details class="adv">
         <summary>Erweitert · Bilder &amp; eigene Application ID</summary>
         <div style="display:flex;flex-direction:column;gap:12px;">
@@ -791,37 +1002,65 @@
 
       <div class="save-bar">
         <span class="save-feedback" id="save-feedback"></span>
-        <button type="button" id="btn-save" class="primary">Speichern &amp; übernehmen</button>
+        <button type="button" id="btn-save" class="primary">Speichern &amp; anwenden</button>
       </div>
     </div>
 
     <!-- Rechte Spalte: Live Discord-Vorschau -->
     <aside class="preview-col">
       <div>
-        <div class="preview-label">
-          <span>Live-Vorschau · Profilkarte</span>
-          <span id="pv-mode-chip" style="font-weight:500;"></span>
+        <div class="preview-head">
+          <span class="preview-label">Live-Vorschau · Profilkarte</span>
+          <label class="sim-toggle">
+            <input type="checkbox" id="chk-sim-game">
+            <span>Mit laufendem Spiel testen</span>
+          </label>
         </div>
-        <div class="discord-profile-card">
-          <div class="dc-header" id="pv-header">Spielt</div>
-          <div class="dc-body">
-            <div class="dc-art">
-              SH
-              <span class="dc-small-art" id="pv-small-badge">●</span>
+
+        <div class="discord-stack">
+          <div class="discord-profile-card game-card" id="pv-game-card">
+            <div class="dc-header">
+              <span>Spielt</span>
+              <span class="dc-slot-pill">Beispiel-Spiel</span>
             </div>
-            <div class="dc-meta">
-              <div class="dc-name" id="pv-app-name">System-Hub</div>
-              <div class="dc-line" id="pv-details">Arbeitet im Fokus</div>
-              <div class="dc-line" id="pv-state">System-Hub • Fokus</div>
-              <div class="dc-timer" id="pv-timer">00:00 abgelaufen</div>
+            <div class="dc-body">
+              <div class="dc-art game-art">MC</div>
+              <div class="dc-meta">
+                <div class="dc-name">Minecraft</div>
+                <div class="dc-line">Im Spiel</div>
+                <div class="dc-timer">42:10 abgelaufen</div>
+              </div>
             </div>
           </div>
-          <div class="dc-buttons" id="pv-buttons"></div>
+
+          <div class="discord-profile-card">
+            <div class="dc-header">
+              <span id="pv-header">Spielt</span>
+              <span class="dc-slot-pill" id="pv-mode-chip">Fokus</span>
+            </div>
+            <div class="dc-body">
+              <div class="dc-art">
+                SH
+                <span class="dc-small-art" id="pv-small-badge">●</span>
+              </div>
+              <div class="dc-meta">
+                <div class="dc-name" id="pv-app-name">System-Hub</div>
+                <div class="dc-line" id="pv-details">Arbeitet im Fokus</div>
+                <div class="dc-line" id="pv-state">System-Hub • Fokus</div>
+                <div class="dc-timer" id="pv-timer">00:00 abgelaufen</div>
+              </div>
+            </div>
+            <div class="dc-buttons" id="pv-buttons"></div>
+          </div>
+
+          <div class="coexist-note" id="pv-coexist-note"></div>
         </div>
       </div>
 
       <div>
-        <div class="preview-label"><span>Mitgliederliste (kompakt)</span></div>
+        <div class="preview-head">
+          <span class="preview-label">Mitgliederliste (kompakt)</span>
+        </div>
         <div class="dc-member">
           <div class="dc-avatar"></div>
           <div style="min-width:0;flex:1;">
@@ -832,8 +1071,11 @@
       </div>
 
       <div class="info-note">
-        <strong>Gut zu wissen (Discord-Priorität):</strong><br>
-        Discord erlaubt keiner App, sich per API dauerhaft vor laufende Spiele oder andere Aktivitäten zu erzwingen – die Reihenfolge legt Discord selbst fest. Im Profil werden mehrere Aktivitäten jedoch parallel angezeigt; mit <strong>Status-Display</strong> oben wählst du, welche Info in der Mitgliederliste direkt hervorgehoben wird.
+        <strong>Beim Spielen sichtbar bleiben</strong>
+        <ul class="info-list">
+          <li><strong>Profilkarte:</strong> Nutze das Profil <em>„Neben Spielen“</em> (Schaut/Hört), damit System-Hub als eigener Typ parallel zu deinem Spiel läuft.</li>
+          <li><strong>Mitgliederliste:</strong> Dort zeigt Discord bei aktiven Spielen automatisch das Spiel zuerst – ausblenden kannst du es nur unter <em>Discord → Einstellungen → Registrierte Spiele</em>.</li>
+        </ul>
       </div>
     </aside>
   </div>

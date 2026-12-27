@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T11:41:38.510Z",
+  "updatedAt": "2026-12-27T14:26:31.073Z",
   "submitUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/issues/new?template=plugin-submission.yml",
   "plugins": [
     {
@@ -164,7 +164,7 @@
     {
       "id": "discord-presence",
       "name": "Discord Rich Presence",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "description": "Zeigt Modus, Projekt, Live-Timer, Aktivitätstyp und Buttons direkt in Discord – mit Live-Vorschau und ohne App-Einrichtung.",
       "longDescription": "Zeigt den aktiven Modus und optional das aktuelle Projekt als Discord Rich Presence an. Nutzt ausschließlich die offene system:discord Capability mit eigener Client-ID sowie system.mode.changed / system.project.changed.",
       "author": "System-Hub",
@@ -181,8 +181,8 @@
         "desktop"
       ],
       "mobileReady": false,
-      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/discord-presence-1.3.0.zip",
-      "sha256": "1535c8d86134ac2e10181979d38eb33014ef47f5ff72c57215e84b4abb4dfc6c",
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/discord-presence-1.4.0.zip",
+      "sha256": "81ea421dc9d05662282d98c205791c4038cf94919b9816812a86599c751d938c",
       "permissions": [
         "vault:read",
         "vault:write:plugins/discord-presence",
@@ -191,7 +191,7 @@
         "notify:hud"
       ],
       "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/discord-presence",
-      "updatedAt": "2026-12-25T21:09:09+01:00",
+      "updatedAt": "2026-12-27T15:00:10+01:00",
       "features": [
         "status_bar",
         "dashboard",

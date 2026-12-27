@@ -6,6 +6,7 @@ const CONFIG_PATH = "plugins/discord-presence/config.json";
 const DEFAULT_CLIENT_ID = "1528391739474444371";
 const ALLOWED_TYPES = new Set([0, 2, 3, 5]);
 const ALLOWED_DISPLAY_TYPES = new Set([0, 1, 2]);
+const MIN_AUTO_PUSH_MS = 3000;
 
 let _cfg = {
   clientId: "",
@@ -30,6 +31,8 @@ let _lastError = null;
 let _connectedAtSec = 0;
 let _currentMode = { modeId: "puttering", label: "Fokus", icon: "" };
 let _currentProject = "";
+let _lastPushMs = 0;
+let _pendingPushTimer = null;
 
 function effectiveClientId() {
   return String(_cfg.clientId || "").trim() || DEFAULT_CLIENT_ID;
@@ -172,6 +175,7 @@ async function publish() {
 
 async function updatePresence() {
   if (!_connected) return;
+  _lastPushMs = Date.now();
   try {
     await self.hub.system.discord.update(buildPresence());
     _lastError = null;
@@ -180,6 +184,28 @@ async function updatePresence() {
     _lastError = err && err.message ? err.message : String(err);
   }
   await publish();
+}
+
+function schedulePresenceUpdate({ immediate = false } = {}) {
+  if (_pendingPushTimer) {
+    clearTimeout(_pendingPushTimer);
+    _pendingPushTimer = null;
+  }
+  if (!_connected) return;
+  if (immediate) {
+    void updatePresence();
+    return;
+  }
+  const elapsed = Date.now() - _lastPushMs;
+  const waitMs = Math.max(0, MIN_AUTO_PUSH_MS - elapsed);
+  if (waitMs <= 0) {
+    void updatePresence();
+  } else {
+    _pendingPushTimer = setTimeout(() => {
+      _pendingPushTimer = null;
+      if (_connected) void updatePresence();
+    }, waitMs);
+  }
 }
 
 async function connect() {
@@ -203,6 +229,10 @@ async function connect() {
 }
 
 async function disconnect() {
+  if (_pendingPushTimer) {
+    clearTimeout(_pendingPushTimer);
+    _pendingPushTimer = null;
+  }
   try {
     await self.hub.system.discord.disconnect();
   } catch (_) {}
@@ -224,23 +254,41 @@ self.hub.events.on("system.mode.changed", function (payload) {
   if (changed && _cfg.resetTimerOnMode && _connected) {
     _connectedAtSec = Math.floor(Date.now() / 1000);
   }
-  if (_connected) updatePresence();
+  if (_connected) {
+    schedulePresenceUpdate({ immediate: false });
+  }
+  void publish();
 });
 
 self.hub.events.on("system.project.changed", function (payload) {
   _currentProject = String((payload && payload.projectName) || "");
-  if (_connected && _cfg.showProject) updatePresence();
+  if (_connected && _cfg.showProject) {
+    schedulePresenceUpdate({ immediate: false });
+  }
+  void publish();
 });
 
 self.hub.events.on("discord-presence.command", async function (payload) {
   const cmd = String((payload && payload.cmd) || "");
   if (cmd === "connect") await connect();
   else if (cmd === "disconnect") await disconnect();
-  else if (cmd === "update") await updatePresence();
-  else if (cmd === "reload") {
+  else if (cmd === "update") {
+    if (_pendingPushTimer) {
+      clearTimeout(_pendingPushTimer);
+      _pendingPushTimer = null;
+    }
+    await updatePresence();
+  } else if (cmd === "reload") {
     await loadConfig();
-    if (_connected) await updatePresence();
-    else await publish();
+    if (_connected) {
+      if (_pendingPushTimer) {
+        clearTimeout(_pendingPushTimer);
+        _pendingPushTimer = null;
+      }
+      await updatePresence();
+    } else {
+      await publish();
+    }
   }
 });
 

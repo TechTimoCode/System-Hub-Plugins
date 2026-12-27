@@ -1,7 +1,7 @@
 {
   "id": "discord-presence",
   "name": "Discord Rich Presence",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Zeigt Modus, Projekt, Live-Timer, Aktivitätstyp und Buttons direkt in Discord – mit Live-Vorschau und ohne App-Einrichtung.",
   "icon": "radio",
   "platforms": ["desktop"],
