@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T14:26:31.073Z",
+  "updatedAt": "2026-12-30T14:37:31.899Z",
   "submitUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/issues/new?template=plugin-submission.yml",
   "plugins": [
     {
@@ -44,14 +44,15 @@
     {
       "id": "server-watcher",
       "name": "Server-Watcher",
-      "version": "1.1.0",
-      "description": "Portables Server- & Dienst-Monitoring (HTTP/TCP, Uptime Kuma Status-Page & Addon-API) für Desktop & Android.",
-      "longDescription": "Portables Server- und Dienst-Monitoring für Desktop & Android. Unterstützt direkte HTTP(S)- und TCP-Port-Checks (hub.system.net.pingPort), Uptime-Kuma-Status-Pages sowie die Uptime-Kuma-Addon-API inkl. 1-Klick-Import aus settings/server_watcher.json, Port-Matrix, Down-Alerts, Statusleisten-Badge und deklarativer Kachel.",
+      "version": "1.2.0",
+      "description": "Portables Server- & Dienst-Monitoring im Launcher-Stil (Server-/Minecraft-Banner, MOTD, HTTP/TCP, Uptime Kuma) für Desktop & Android.",
+      "longDescription": "Portables Server- und Dienst-Monitoring im Launcher-Stil für Desktop & Android. Bietet vollbreite Server-Leisten mit Server-/Minecraft-Hintergründen, §-gefärbter MOTD, Hero-Detailansicht, Uptime-Balken, Verlaufschart, Port-Matrix sowie HTTP(S)-, TCP-, Minecraft- und Uptime-Kuma-Checks inkl. 1-Klick-Legacy-Import.",
       "author": "System-Hub",
       "official": true,
       "category": "monitoring",
       "tags": [
         "server",
+        "minecraft",
         "uptime-kuma",
         "tcp",
         "http",
@@ -64,8 +65,8 @@
         "android"
       ],
       "mobileReady": true,
-      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/server-watcher-1.1.0.zip",
-      "sha256": "a44f4b4272ef6798d4edd06b8492b20bceaf71a99b6e5da78a7336a1d4ad0935",
+      "downloadUrl": "https://raw.githubusercontent.com/TechTimoCode/System-Hub-Plugins/main/packages/server-watcher-1.2.0.zip",
+      "sha256": "bd21b2e7e39afb06c9c667d186bfd91d1bd174055e1731fcf483c961ff81476b",
       "permissions": [
         "vault:read",
         "vault:write:plugins/server-watcher",
@@ -191,7 +192,7 @@
         "notify:hud"
       ],
       "repoUrl": "https://github.com/TechTimoCode/System-Hub-Plugins/tree/main/plugins/discord-presence",
-      "updatedAt": "2026-12-27T15:00:10+01:00",
+      "updatedAt": "2026-12-27T15:34:52+01:00",
       "features": [
         "status_bar",
         "dashboard",

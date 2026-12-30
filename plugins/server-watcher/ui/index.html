@@ -5,33 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Server-Watcher</title>
   <style>
+    :root {
+      --sw-surface: #0d121f;
+      --sw-raised: #13192b;
+      --sw-border: rgba(255, 255, 255, 0.08);
+      --sw-text: #f0f2f8;
+      --sw-muted: #94a3b8;
+      --sw-accent: #22d3ee;
+    }
+    * { box-sizing: border-box; }
     body {
       padding: 16px;
       background: var(--hub-bg, #0a0f1d);
-      color: var(--hub-text, #e5e7eb);
+      color: var(--hub-text, var(--sw-text));
     }
-    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hub-border, rgba(255,255,255,0.08)); }
-    h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
-    .sub { margin: 4px 0 0; font-size: 13px; color: var(--hub-text-muted, #9ca3af); }
-    .card { background: #0d121f; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--sw-border);
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+    .sub { margin: 3px 0 0; font-size: 12px; color: var(--sw-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-    .mon-card { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .mon-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .mon-name { font-size: 14px; font-weight: 600; color: #f3f4f6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mon-meta { font-size: 12px; color: #9ca3af; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 6px; background: #6b7280; flex-shrink: 0; }
-    .dot.up { background: #34d399; }
-    .dot.down { background: #f87171; }
-    .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #0d121f; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; }
-    button { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #e5e7eb; font-size: 12px; font-weight: 500; cursor: pointer; }
+    .card {
+      background: var(--sw-surface);
+      border: 1px solid var(--sw-border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    button {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #e5e7eb;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
     button:hover { background: rgba(255,255,255,0.1); }
     button.primary { border-color: rgba(34,211,238,0.38); background: rgba(34,211,238,0.14); color: #a5f3fc; }
     button.primary:hover { background: rgba(34,211,238,0.22); }
     button.danger { border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.1); color: #fca5a5; }
+    button.danger:hover { background: rgba(248,113,113,0.18); }
     button.tab-btn { border-color: transparent; background: transparent; color: #9ca3af; }
     button.tab-btn.active { border-color: rgba(34,211,238,0.35); background: rgba(34,211,238,0.12); color: #cffafe; }
+    .pill-btn {
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: #94a3b8;
+      font-size: 12px;
+    }
+    .pill-btn.active {
+      border-color: rgba(34,211,238,0.42);
+      background: rgba(34,211,238,0.14);
+      color: #cffafe;
+    }
+    .tabs {
+      display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+      background: rgba(0,0,0,0.25); border: 1px solid var(--sw-border); border-radius: 11px;
+    }
     input, select {
       min-height: 36px;
       padding: 6px 10px;
@@ -43,19 +84,348 @@
       outline: none;
     }
     input:focus, select:focus { border-color: rgba(34,211,238,0.55); }
-    label { font-size: 12px; color: #9ca3af; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px; }
-    .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
-    .bar { width: 3px; border-radius: 1px; background: rgba(255,255,255,0.1); }
+    label { font-size: 12px; color: #9ca3af; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 170px; }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .kpi-box {
+      background: var(--sw-surface);
+      border: 1px solid var(--sw-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label { font-size: 11px; color: var(--sw-muted); }
+    .kpi-val { font-size: 15px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .kpi-ok { color: #34d399; }
+    .kpi-bad { color: #f87171; }
+    .kpi-cyan { color: #67e8f9; }
+
+    /* Toolbar (Search + Filters) */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .search-input { flex: 1; min-width: 190px; }
+
+    /* Full-width Stacked Build-103 Launcher Server Bars */
+    .sw-list { display: flex; flex-direction: column; gap: 10px; }
+    .sw-tile {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      background: var(--sw-surface);
+      border: 1px solid var(--sw-border);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      padding: 0;
+      display: block;
+      transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sw-tile:hover {
+      border-color: var(--sw-brand-color, #22d3ee);
+      transform: translateY(-1px);
+    }
+    .sw-tile-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 280ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .sw-tile:hover .sw-tile-bg { transform: scale(1.02); }
+    .sw-tile-bg.loaded { opacity: 1; }
+    .sw-tile-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(8,12,22,0.72) 0%, rgba(8,12,22,0.34) 36%, rgba(8,12,22,0.22) 66%, rgba(8,12,22,0.68) 100%),
+        linear-gradient(180deg, rgba(8,12,22,0.24) 0%, transparent 50%, rgba(8,12,22,0.34) 100%);
+    }
+    .sw-tile-web-accent {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(34,211,238,0.08) 0%, rgba(13,18,31,0) 42%, rgba(13,18,31,0.18) 100%);
+    }
+    .sw-tile-offline .sw-tile-bg { filter: grayscale(92%) brightness(0.42); }
+    .sw-tile-offline .sw-motd { opacity: 0.58; }
+
+    .sw-tile-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "icon head status"
+        "motd motd motd"
+        "players players players";
+      column-gap: 12px;
+      row-gap: 7px;
+      align-items: center;
+      padding: 12px 14px;
+    }
+    @media (min-width: 640px) {
+      .sw-tile-grid {
+        grid-template-areas:
+          "icon head status"
+          "icon motd players";
+        padding: 12px 16px;
+        row-gap: 5px;
+        column-gap: 14px;
+      }
+      .sw-tile-players {
+        padding-top: 0 !important;
+        border-top: none !important;
+        justify-content: flex-end !important;
+      }
+      .sw-motd {
+        width: fit-content;
+        font-size: 12px;
+      }
+    }
+    .sw-tile-icon {
+      grid-area: icon;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sw-icon-img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .sw-icon-fallback {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .sw-tile-head {
+      grid-area: head;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sw-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .sw-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sw-version {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.58);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #e2e8f0;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sw-host-sub {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: rgba(226,232,240,0.82);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sw-tile-status {
+      grid-area: status;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      flex-shrink: 0;
+    }
+    .sw-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #64748b; flex-shrink: 0; }
+    .dot.up { background: #34d399; }
+    .dot.down { background: #f87171; }
+    .sw-signal { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+    .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; }
+    .bar { width: 3px; border-radius: 1px; background: rgba(255,255,255,0.18); }
     .bar.on-good { background: #34d399; }
     .bar.on-mid { background: #fbbf24; }
     .bar.on-bad { background: #f87171; }
-    .matrix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-    .matrix-item { padding: 8px 10px; border-radius: 9px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06); font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .msg { font-size: 12px; color: #9ca3af; min-height: 18px; }
+
+    .sw-tile-motd { grid-area: motd; min-width: 0; justify-self: start; max-width: 100%; }
+    @media (min-width: 640px) { .sw-tile-motd { justify-self: center; } }
+    .sw-motd {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      max-width: 100%;
+      font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.32;
+      color: #e2e8f0;
+      background: rgba(7, 10, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 8px;
+      padding: 4px 10px;
+    }
+    .sw-motd-line {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sw-motd-line.centered { text-align: center; }
+    .sw-tile-players {
+      grid-area: players;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      font-variant-numeric: tabular-nums;
+    }
+    .sw-badge-mini {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.52);
+      color: #cbd5e1;
+    }
+
+    /* Detail Hero Banner */
+    .sw-detail-hero {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--sw-surface);
+      border: 1px solid var(--sw-border);
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sw-hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 300ms ease;
+    }
+    .sw-hero-bg.loaded { opacity: 1; }
+    .sw-hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(8,12,22,0.86) 0%, rgba(8,12,22,0.48) 55%, rgba(8,12,22,0.78) 100%),
+        linear-gradient(180deg, rgba(8,12,22,0.28) 0%, rgba(8,12,22,0.82) 100%);
+    }
+    .sw-hero-inner {
+      position: relative;
+      z-index: 2;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sw-hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .sw-hero-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; flex-shrink: 0; }
+    .sw-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(0,0,0,0.58); border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0;
+    }
+    .sw-hud-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+    .sw-hud-col {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(7,10,18,0.68);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .sw-hud-k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; }
+    .sw-hud-v { font-size: 15px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Uptime Heartbeat Strip */
+    .sw-uptime-track { display: flex; align-items: center; gap: 3px; height: 22px; }
+    .sw-uptime-seg { flex: 1; height: 100%; border-radius: 3px; background: rgba(255,255,255,0.08); min-width: 3px; }
+    .sw-uptime-seg.up { background: rgba(52,211,153,0.78); }
+    .sw-uptime-seg.down { background: rgba(248,113,113,0.85); }
+
+    /* History Chart */
+    .chart-wrap { position: relative; width: 100%; height: 210px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden; }
+    .chart-canvas { width: 100%; height: 100%; display: block; }
+    .chart-tt {
+      position: absolute; pointer-events: none; z-index: 10;
+      padding: 6px 9px; border-radius: 8px;
+      background: #0a0f1d; border: 1px solid rgba(255,255,255,0.15);
+      font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .matrix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    .matrix-item { padding: 9px 11px; border-radius: 9px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06); font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .mon-meta { font-size: 12px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .msg { font-size: 12px; color: #94a3b8; min-height: 16px; }
     .hidden { display: none !important; }
     @media (max-width: 640px) {
       input, select { font-size: 16px; }
       body { padding: 12px; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -64,71 +434,143 @@
     <header class="header">
       <div>
         <h1>Server-Watcher</h1>
-        <p class="sub">HTTP-/TCP-Checks, Uptime-Kuma-Status-Page oder Addon-API – portabel auf Desktop &amp; Android.</p>
+        <p class="sub" id="summary-sub">HTTP-/TCP-/Minecraft-Checks &amp; Uptime Kuma – portabel auf Desktop &amp; Android</p>
       </div>
       <div class="row">
-        <button type="button" id="btn-import">Legacy-Config importieren</button>
+        <button type="button" id="btn-toggle-config">Konfigurieren</button>
+        <button type="button" id="btn-import">Legacy-Import</button>
         <button type="button" id="btn-refresh" class="primary">Jetzt prüfen</button>
       </div>
     </header>
 
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab-btn" data-mode="direct">Direkte HTTP/TCP-Checks</button>
-      <button type="button" class="tab-btn" data-mode="kuma-status-page">Uptime Kuma Status-Page</button>
-      <button type="button" class="tab-btn" data-mode="kuma-addon">Uptime Kuma Addon</button>
-    </div>
-
-    <section class="card" id="section-kuma">
-      <div class="row">
-        <label>Basis-URL
-          <input id="inp-base-url" type="text" placeholder="https://status.example.com">
-        </label>
-        <label id="wrap-slug">Status-Page Slug
-          <input id="inp-slug" type="text" placeholder="default">
-        </label>
-        <label id="wrap-api-key">API-Key (optional)
-          <input id="inp-api-key" type="password" placeholder="X-API-Key">
-        </label>
+    <section class="card hidden" id="config-panel">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn" data-mode="direct">Direkte Checks</button>
+        <button type="button" class="tab-btn" data-mode="kuma-status-page">Kuma Status-Page</button>
+        <button type="button" class="tab-btn" data-mode="kuma-addon">Kuma Addon-API</button>
       </div>
-      <div class="row" style="justify-content:space-between;">
-        <label style="max-width:190px;min-width:140px;">Prüf-Intervall (Sek.)
-          <input id="inp-poll" type="number" min="15" max="3600" value="60">
-        </label>
-        <button type="button" id="btn-save-kuma" class="primary">Quelle speichern &amp; prüfen</button>
-      </div>
-    </section>
 
-    <section class="card" id="section-direct">
-      <div class="row">
-        <select id="inp-type" aria-label="Prüftyp">
-          <option value="http">HTTP / HTTPS</option>
-          <option value="tcp">TCP-Port</option>
-        </select>
-        <input id="inp-name" type="text" placeholder="Anzeigename" style="flex:1;min-width:140px;">
-        <input id="inp-target" type="text" placeholder="https://api.example.com/health" style="flex:2;min-width:190px;">
-        <input id="inp-port" type="number" placeholder="Port" min="1" max="65535" style="width:96px;" class="hidden">
-        <button type="button" id="btn-add" class="primary">Hinzufügen</button>
+      <div id="section-kuma" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row">
+          <label>Basis-URL
+            <input id="inp-base-url" type="text" placeholder="https://status.example.com">
+          </label>
+          <label id="wrap-slug">Status-Page Slug
+            <input id="inp-slug" type="text" placeholder="default">
+          </label>
+          <label id="wrap-api-key">API-Key (optional)
+            <input id="inp-api-key" type="password" placeholder="X-API-Key">
+          </label>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <label style="max-width:190px;min-width:140px;">Prüf-Intervall (Sek.)
+            <input id="inp-poll" type="number" min="15" max="3600" value="60">
+          </label>
+          <button type="button" id="btn-save-kuma" class="primary">Quelle speichern &amp; prüfen</button>
+        </div>
+      </div>
+
+      <div id="section-direct" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row">
+          <select id="inp-type" aria-label="Prüftyp">
+            <option value="http">HTTP / HTTPS</option>
+            <option value="tcp">TCP-Port</option>
+            <option value="minecraft">Minecraft (Java)</option>
+          </select>
+          <input id="inp-name" type="text" placeholder="Anzeigename" style="flex:1;min-width:130px;">
+          <input id="inp-target" type="text" placeholder="https://api.example.com/health" style="flex:2;min-width:180px;">
+          <input id="inp-port" type="number" placeholder="Port" min="1" max="65535" style="width:96px;" class="hidden">
+          <button type="button" id="btn-add" class="primary">Hinzufügen</button>
+        </div>
       </div>
     </section>
 
     <div class="msg" id="msg"></div>
 
-    <section class="card">
-      <div class="row" style="justify-content:space-between;">
-        <strong style="font-size:13px;">Live-Status</strong>
-        <span id="summary" class="mon-meta">0 Ziele</span>
-      </div>
-      <div id="status-grid" class="grid-cards">
-        <p class="sub">Noch keine Ziele konfiguriert.</p>
-      </div>
-    </section>
+    <!-- LOBBY VIEW (Build-103 Full-Width Stacked Launcher Bars) -->
+    <main id="view-lobby" style="display:flex;flex-direction:column;gap:12px;">
+      <section class="kpi-strip" id="kpi-strip">
+        <div class="kpi-box"><span class="kpi-label">Server</span><span class="kpi-val" id="kpi-total">0</span></div>
+        <div class="kpi-box"><span class="kpi-label">Online</span><span class="kpi-val kpi-ok" id="kpi-online">0</span></div>
+        <div class="kpi-box"><span class="kpi-label">Offline</span><span class="kpi-val kpi-bad" id="kpi-offline">0</span></div>
+        <div class="kpi-box"><span class="kpi-label">Spieler live</span><span class="kpi-val kpi-cyan" id="kpi-players">0</span></div>
+      </section>
 
-    <section class="card hidden" id="matrix-card">
-      <div class="row" style="justify-content:space-between;">
-        <strong id="matrix-title" style="font-size:13px;">Port-Matrix</strong>
-        <button type="button" id="btn-close-matrix">Schließen</button>
+      <div class="toolbar">
+        <input id="inp-search" class="search-input" type="search" placeholder="Server suchen (Name, Host, MOTD) …">
+        <div class="row" id="filter-pills">
+          <button type="button" class="pill-btn active" data-filter="all">Alle</button>
+          <button type="button" class="pill-btn" data-filter="mc">Minecraft</button>
+          <button type="button" class="pill-btn" data-filter="web">Web / TCP</button>
+          <button type="button" class="pill-btn" data-filter="online">Online</button>
+        </div>
       </div>
-      <div id="matrix-grid" class="matrix-grid"></div>
+
+      <div id="status-list" class="sw-list">
+        <div class="card"><p class="sub" style="font-family:inherit;">Noch keine Ziele konfiguriert.</p></div>
+      </div>
+    </main>
+
+    <!-- DETAIL VIEW (Hero Banner + Uptime Bar + History Chart + Port-Matrix) -->
+    <section id="view-detail" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="row" style="justify-content:space-between;">
+        <button type="button" id="btn-back-lobby">← Zurück zur Übersicht</button>
+        <div class="row">
+          <button type="button" id="btn-detail-remove" class="danger hidden">Entfernen</button>
+        </div>
+      </div>
+
+      <div class="sw-detail-hero" id="detail-hero">
+        <div class="sw-hero-bg" id="detail-hero-bg"></div>
+        <div class="sw-hero-scrim"></div>
+        <div class="sw-hero-inner">
+          <div class="sw-hero-top">
+            <img id="detail-logo" class="sw-hero-logo hidden" alt="">
+            <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:5px;">
+              <div class="row" style="gap:8px;">
+                <h2 id="detail-name" style="margin:0;font-size:21px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.85);"></h2>
+                <button type="button" id="btn-copy-ip" class="sw-chip hidden" title="Adresse kopieren"></button>
+              </div>
+              <div id="detail-chips" class="row" style="gap:6px;"></div>
+              <div id="detail-motd" class="sw-motd hidden" style="margin-top:2px;"></div>
+            </div>
+          </div>
+          <div class="sw-hud-bar" id="detail-hud"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong style="font-size:13px;">Heartbeat-Verlauf</strong>
+          <span class="mon-meta" id="detail-uptime-pct">–</span>
+        </div>
+        <div class="sw-uptime-track" id="detail-uptime-track"></div>
+      </div>
+
+      <div class="card" id="history-card">
+        <div class="row" style="justify-content:space-between;">
+          <strong style="font-size:13px;">Latenz &amp; Spieler</strong>
+          <div class="row" id="period-btns" style="gap:4px;">
+            <button type="button" class="pill-btn" data-period="1h">1h</button>
+            <button type="button" class="pill-btn" data-period="24h">24h</button>
+            <button type="button" class="pill-btn active" data-period="7d">7d</button>
+            <button type="button" class="pill-btn" data-period="max">Max</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <canvas id="history-canvas" class="chart-canvas"></canvas>
+          <div id="chart-tt" class="chart-tt hidden"></div>
+        </div>
+        <div class="mon-meta" id="history-hint"></div>
+      </div>
+
+      <div class="card" id="matrix-card">
+        <div class="row" style="justify-content:space-between;">
+          <strong id="matrix-title" style="font-size:13px;">Port-Matrix</strong>
+          <button type="button" id="btn-run-matrix">Neu prüfen</button>
+        </div>
+        <div id="matrix-grid" class="matrix-grid"></div>
+      </div>
     </section>
   </div>
   <script src="main.js"></script>
